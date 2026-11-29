@@ -253,18 +253,170 @@
 
       .code-workspace {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 190px;
+        grid-template-columns: 42px minmax(170px, 220px) minmax(0, 1fr) minmax(220px, 270px);
         gap: 14px;
         align-items: stretch;
       }
 
+      .code-activity-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 4px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #101725;
+      }
+
+      .code-activity-button {
+        min-height: 38px;
+        padding: 5px 2px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+      }
+
+      .code-activity-button.active,
+      .code-activity-button:hover {
+        border-color: rgba(110, 168, 254, 0.35);
+        background: rgba(110, 168, 254, 0.12);
+        color: var(--primary);
+      }
+
+      .code-sidebar {
+        min-width: 0;
+        min-height: 460px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #111827;
+      }
+
+      .code-sidebar-view[hidden] {
+        display: none;
+      }
+
+      .code-sidebar-heading,
+      .code-output-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 38px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .project-file-actions {
+        display: grid;
+        gap: 6px;
+        padding: 9px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .project-file-actions input,
+      #extensionSearchInput,
+      .project-name-input {
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: #0b1220;
+        color: var(--text);
+        padding: 7px 8px;
+      }
+
+      .project-file-actions .secondary-btn {
+        width: 100%;
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+
+      .project-file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 7px 4px 12px;
+      }
+
+      .project-file-item {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        padding: 6px 8px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 0.76rem/1.35 Consolas, "Courier New", monospace;
+      }
+
+      .project-file-item:hover,
+      .project-file-item.active {
+        border-color: rgba(110, 168, 254, 0.22);
+        background: rgba(110, 168, 254, 0.1);
+      }
+
+      .project-name-input {
+        width: min(170px, 100%);
+      }
+
+      .project-tabs {
+        display: flex;
+        min-height: 38px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        background: #111827;
+      }
+
+      .project-tab {
+        flex: 0 0 auto;
+        max-width: 220px;
+        overflow: hidden;
+        padding: 8px 12px;
+        border: 0;
+        border-right: 1px solid var(--border);
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 0.76rem/1.2 Consolas, "Courier New", monospace;
+      }
+
+      .project-tab.active {
+        border-bottom-color: var(--primary);
+        background: rgba(110, 168, 254, 0.08);
+        color: var(--text);
+      }
+
+      .code-main {
+        min-width: 0;
+      }
+
       .code-editor-stack {
         min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 0 0 12px 12px;
+        background: #111827;
       }
 
       .agent-sidebar {
         display: flex;
         flex-direction: column;
+        min-width: 0;
         padding: 14px;
         border: 1px solid var(--border);
         border-radius: 14px;
@@ -362,6 +514,95 @@
         outline-offset: 2px;
       }
 
+      .monaco-editor-container {
+        width: 100%;
+        height: 420px;
+        min-height: 300px;
+        overflow: hidden;
+        border: 1px solid rgba(110, 168, 254, 0.25);
+        border-radius: 14px;
+        background: #08111f;
+      }
+
+      .monaco-editor-container[hidden] {
+        display: none;
+      }
+
+      .monaco-editor-container:focus-within {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .code-file-status {
+        flex: 1 1 100%;
+        min-width: 0;
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+
+      .agent-note {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        line-height: 1.4;
+      }
+
+      .extension-search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        padding: 9px;
+      }
+
+      .extension-search-form .secondary-btn {
+        padding: 7px 9px;
+      }
+
+      .extension-notice {
+        margin: 0 9px 10px;
+        padding: 8px;
+        border: 1px solid rgba(110, 168, 254, 0.2);
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 0.68rem;
+        line-height: 1.4;
+      }
+
+      .extension-results {
+        display: grid;
+        gap: 8px;
+        padding: 0 9px 12px;
+        color: var(--muted);
+        font-size: 0.76rem;
+      }
+
+      .extension-card {
+        padding: 9px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .extension-card h4 {
+        margin: 0 0 3px;
+        color: var(--text);
+        font-size: 0.78rem;
+      }
+
+      .extension-card p {
+        margin: 4px 0;
+        line-height: 1.4;
+      }
+
+      .extension-card a {
+        display: inline-block;
+        margin: 5px 8px 0 0;
+        color: var(--primary);
+        font-size: 0.7rem;
+      }
+
       #codeOutput {
         width: 100%;
         min-height: 220px;
@@ -393,13 +634,65 @@
         background: white;
       }
 
-      @media (max-width: 850px) {
+      .code-output-panel {
+        margin-top: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .code-output-heading .secondary-btn {
+        min-height: 25px;
+        padding: 3px 7px;
+        font-size: 0.66rem;
+      }
+
+      .code-output-panel #codeOutput {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      @media (max-width: 1050px) {
         .code-workspace {
-          grid-template-columns: 1fr;
+          grid-template-columns: 38px minmax(155px, 200px) minmax(0, 1fr);
         }
 
         .agent-sidebar {
-          order: -1;
+          grid-column: 2 / 4;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .code-workspace {
+          grid-template-columns: 36px minmax(0, 1fr);
+        }
+
+        .code-activity-bar {
+          grid-column: 1;
+          grid-row: 1 / span 3;
+        }
+
+        .code-sidebar {
+          grid-column: 2;
+          grid-row: 1;
+          min-height: 220px;
+        }
+
+        .code-main {
+          grid-column: 2;
+          grid-row: 2;
+        }
+
+        .agent-sidebar {
+          grid-column: 2;
+          grid-row: 3;
+        }
+
+        .project-name-input {
+          width: 100%;
         }
       }
 
@@ -1918,7 +2211,8 @@
         position: relative;
         width: min(440px, calc(100vw - 32px));
         max-height: calc(100dvh - 32px);
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: auto;
         scrollbar-width: none;
         padding: 20px 28px 16px;
         display: flex;
@@ -2996,27 +3290,105 @@
 
         <section id="codePanel" class="panel code-panel">
           <div class="code-toolbar">
+            <label class="label-text" for="projectNameInput">Project</label>
+            <input id="projectNameInput" class="project-name-input" type="text" value="my-project" aria-label="Project name" maxlength="60" />
+            <button id="newProjectButton" class="secondary-btn" type="button">New project</button>
+            <button id="openCodeFileButton" class="secondary-btn" type="button">Open files</button>
+            <input id="codeFileInput" type="file" multiple accept="text/*,.js,.mjs,.cjs,.jsx,.ts,.tsx,.py,.html,.htm,.css,.scss,.json,.md,.mdx,.xml,.yaml,.yml,.sql,.java,.c,.h,.cpp,.cc,.hpp,.cs,.go,.rs,.php,.rb,.sh,.bash,.ps1,.toml,.ini,.dockerfile,.swift,.kt,.kts,.lua,.r,.dart,.ex,.exs,.proto,.graphql,.gql,.tf,.hcl,.swiftmodule,.vue,.svelte" hidden />
+            <button id="openCodeFolderButton" class="secondary-btn" type="button">Open folder</button>
+            <input id="codeFolderInput" type="file" webkitdirectory multiple hidden />
+            <button id="downloadProjectButton" class="secondary-btn" type="button">Download project ZIP</button>
             <label class="label-text" for="codeLanguage">Language</label>
             <select id="codeLanguage">
               <option value="html">HTML 5</option>
               <option value="javascript">JavaScript</option>
               <option value="python" selected>Python 3.12</option>
+              <option value="typescript">TypeScript</option>
+              <option value="json">JSON</option>
+              <option value="css">CSS</option>
+              <option value="scss">SCSS</option>
+              <option value="less">Less</option>
+              <option value="markdown">Markdown</option>
+              <option value="yaml">YAML</option>
+              <option value="xml">XML</option>
+              <option value="ini">INI/TOML</option>
+              <option value="hcl">HCL/Terraform</option>
+              <option value="sql">SQL</option>
+              <option value="graphql">GraphQL</option>
+              <option value="elixir">Elixir</option>
+              <option value="java">Java</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="ruby">Ruby</option>
+              <option value="php">PHP</option>
+              <option value="shell">Shell</option>
+              <option value="powershell">PowerShell</option>
+              <option value="dockerfile">Dockerfile</option>
+              <option value="swift">Swift</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="lua">Lua</option>
+              <option value="r">R</option>
+              <option value="dart">Dart</option>
+              <option value="plaintext">Plain Text</option>
             </select>
+            <button id="downloadCodeFileButton" class="secondary-btn" type="button">Download file</button>
             <button id="runCodeButton" type="button">Run code</button>
             <button id="checkCodeButton" class="secondary-btn" type="button">Check code</button>
             <button id="fixCodeButton" class="secondary-btn" type="button">Fix common issues</button>
             <button id="clearCodeButton" class="secondary-btn" type="button">Clear</button>
+            <span id="codeFileStatus" class="code-file-status" role="status" aria-live="polite">Open a local text/code file; downloads do not overwrite the original.</span>
           </div>
           <div class="code-workspace">
-            <div class="code-editor-stack">
-              <textarea id="codeEditor" spellcheck="false" aria-label="Code editor">print("Hello from Python")</textarea>
-              <pre id="codeOutput" aria-live="polite">Output will appear here.</pre>
+            <nav class="code-activity-bar" aria-label="Code workspace views">
+              <button class="code-activity-button active" type="button" data-code-view="explorer" aria-label="Explorer" aria-pressed="true" title="Explorer">EX</button>
+              <button class="code-activity-button" type="button" data-code-view="extensions" aria-label="Extensions" aria-pressed="false" title="Extensions">EXT</button>
+            </nav>
+            <aside class="code-sidebar" aria-label="Project explorer and extensions">
+              <section id="projectExplorerView" class="code-sidebar-view">
+                <div class="code-sidebar-heading">EXPLORER</div>
+                <div class="project-file-actions">
+                  <input id="projectFilePathInput" type="text" placeholder="src/main.js" aria-label="Project file path" maxlength="240" />
+                  <button id="addProjectFileButton" class="secondary-btn" type="button">New file</button>
+                  <button id="renameProjectFileButton" class="secondary-btn" type="button">Rename</button>
+                  <button id="deleteProjectFileButton" class="secondary-btn" type="button">Delete</button>
+                </div>
+                <div id="projectFileList" class="project-file-list" role="tree" aria-label="Project files"></div>
+              </section>
+              <section id="extensionsView" class="code-sidebar-view" hidden>
+                <div class="code-sidebar-heading">OPEN VSX</div>
+                <form id="extensionSearchForm" class="extension-search-form">
+                  <label class="sr-only" for="extensionSearchInput">Search Open VSX extensions</label>
+                  <input id="extensionSearchInput" type="search" placeholder="Search extensions" autocomplete="off" />
+                  <button type="submit" class="secondary-btn">Search</button>
+                </form>
+                <p class="extension-notice">Browse Open VSX and download VSIX packages. This browser editor cannot install or run them; use a compatible IDE. For platform-specific packages, choose a target on the extension details page.</p>
+                <div id="extensionResults" class="extension-results" role="list" aria-live="polite">Search Open VSX to find extensions.</div>
+              </section>
+            </aside>
+            <div class="code-main">
+              <div id="projectTabs" class="project-tabs" role="tablist" aria-label="Open project files"></div>
+              <div class="code-editor-stack">
+                <div id="monacoEditorContainer" class="monaco-editor-container" aria-label="Monaco code editor" hidden></div>
+                <textarea id="codeEditor" spellcheck="false" aria-label="Code editor">print("Hello from Python")</textarea>
+                <section class="code-output-panel" aria-label="Code output">
+                  <div class="code-output-heading">
+                    <span>OUTPUT</span>
+                    <button id="clearOutputButton" class="secondary-btn" type="button">Clear output</button>
+                  </div>
+                  <pre id="codeOutput" aria-live="polite">Output will appear here.</pre>
+                </section>
+              </div>
             </div>
             <aside class="agent-sidebar" aria-label="Code agent">
               <h3>Code Agent</h3>
               <div class="agent-status">Ready</div>
-              <textarea id="agentPrompt" class="agent-prompt" placeholder="Write a prompt for the agent..." aria-label="Custom code agent prompt"></textarea>
-              <button id="askAgentButton" class="agent-action" type="button">Ask agent</button>
+              <p class="agent-note">Single-file requests send the active file; Build / edit sends the project files and prompt to Groq.</p>
+              <textarea id="agentPrompt" class="agent-prompt" placeholder="Describe what to build or change..." aria-label="Custom code agent prompt"></textarea>
+              <button id="askAgentButton" class="agent-action" type="button">Ask about active file</button>
+              <button id="buildProjectButton" class="agent-action" type="button">Build / edit project</button>
             </aside>
           </div>
         </section>
@@ -3281,15 +3653,49 @@
       const resetSettingsButton = document.getElementById('resetSettingsButton');
       const codeLanguage = document.getElementById('codeLanguage');
       const codeEditor = document.getElementById('codeEditor');
+      const monacoEditorContainer = document.getElementById('monacoEditorContainer');
       const codeOutput = document.getElementById('codeOutput');
       const runCodeButton = document.getElementById('runCodeButton');
       const checkCodeButton = document.getElementById('checkCodeButton');
       const fixCodeButton = document.getElementById('fixCodeButton');
       const clearCodeButton = document.getElementById('clearCodeButton');
+      const openCodeFileButton = document.getElementById('openCodeFileButton');
+      const codeFileInput = document.getElementById('codeFileInput');
+      const openCodeFolderButton = document.getElementById('openCodeFolderButton');
+      const codeFolderInput = document.getElementById('codeFolderInput');
+      const downloadCodeFileButton = document.getElementById('downloadCodeFileButton');
+      const downloadProjectButton = document.getElementById('downloadProjectButton');
+      const codeFileStatus = document.getElementById('codeFileStatus');
       const agentActionButtons = document.querySelectorAll('.agent-action');
       const agentStatus = document.querySelector('.agent-status');
       const agentPrompt = document.getElementById('agentPrompt');
       const askAgentButton = document.getElementById('askAgentButton');
+      const buildProjectButton = document.getElementById('buildProjectButton');
+      const projectNameInput = document.getElementById('projectNameInput');
+      const projectFilePathInput = document.getElementById('projectFilePathInput');
+      const projectFileList = document.getElementById('projectFileList');
+      const projectTabs = document.getElementById('projectTabs');
+      const projectExplorerView = document.getElementById('projectExplorerView');
+      const extensionsView = document.getElementById('extensionsView');
+      const extensionSearchForm = document.getElementById('extensionSearchForm');
+      const extensionSearchInput = document.getElementById('extensionSearchInput');
+      const extensionResults = document.getElementById('extensionResults');
+      const clearOutputButton = document.getElementById('clearOutputButton');
+      const MONACO_VERSION = '0.58.0';
+      const MONACO_ASSET_BASE = `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min`;
+      const MONACO_VS_BASE = `${MONACO_ASSET_BASE}/vs`;
+      const MAX_CODE_FILE_SIZE = 5 * 1024 * 1024;
+      const MAX_PROJECT_FILE_COUNT = 100;
+      const MAX_PROJECT_TOTAL_SIZE = 25 * 1024 * 1024;
+      const MAX_AGENT_PROJECT_SIZE = 100000;
+      const JSZIP_VERSION = '3.10.1';
+      const projectFiles = new Map([['main.py', 'print("Hello from Python")']]);
+      let openProjectPaths = ['main.py'];
+      let monacoEditor = null;
+      let monacoLoadingPromise = null;
+      let jsZipLoadingPromise = null;
+      let codeEditorLanguage = codeLanguage?.value || 'python';
+      let activeCodeFileName = 'main.py';
       const calculatorDisplay = document.getElementById('calculatorDisplay');
       const calcButtons = document.querySelectorAll('.calc-btn');
       const codeExamples = {
@@ -3333,6 +3739,555 @@
         python: 'print("Hello from Python")',
         javascript: 'const name = "world";\nconsole.log(`Hello, ${name}!`);'
       };
+
+      function getCodeEditorValue() {
+        return monacoEditor ? monacoEditor.getValue() : codeEditor.value;
+      }
+
+      function setCodeEditorValue(value) {
+        const code = String(value ?? '');
+        codeEditor.value = code;
+        if (monacoEditor) monacoEditor.setValue(code);
+      }
+
+      function focusCodeEditor() {
+        if (monacoEditor) monacoEditor.focus();
+        else codeEditor.focus();
+      }
+
+      function getCodeEditorLanguage() {
+        return monacoEditor?.getModel()?.getLanguageId() || codeEditorLanguage;
+      }
+
+      function setCodeEditorLanguage(language) {
+        if (!language) return;
+        codeEditorLanguage = language;
+        const model = monacoEditor?.getModel();
+        if (model && window.monaco?.editor) {
+          window.monaco.editor.setModelLanguage(model, language);
+        }
+      }
+
+      function getEditorLanguageForFile(fileName) {
+        const extension = fileName.toLowerCase().split('.').pop();
+        const languages = {
+          bash: 'shell',
+          c: 'c',
+          cc: 'cpp',
+          cjs: 'javascript',
+          cpp: 'cpp',
+          cs: 'csharp',
+          css: 'css',
+          dart: 'dart',
+          ex: 'elixir',
+          exs: 'elixir',
+          gql: 'graphql',
+          graphql: 'graphql',
+          go: 'go',
+          h: 'c',
+          hcl: 'hcl',
+          hpp: 'cpp',
+          htm: 'html',
+          html: 'html',
+          ini: 'ini',
+          java: 'java',
+          js: 'javascript',
+          jsx: 'javascript',
+          json: 'json',
+          kt: 'kotlin',
+          kts: 'kotlin',
+          lua: 'lua',
+          md: 'markdown',
+          mdx: 'markdown',
+          mjs: 'javascript',
+          less: 'less',
+          php: 'php',
+          ps1: 'powershell',
+          py: 'python',
+          r: 'r',
+          rb: 'ruby',
+          rs: 'rust',
+          scss: 'scss',
+          sh: 'shell',
+          sql: 'sql',
+          swift: 'swift',
+          toml: 'ini',
+          ts: 'typescript',
+          tsx: 'typescript',
+          tf: 'hcl',
+          xml: 'xml',
+          yaml: 'yaml',
+          yml: 'yaml'
+        };
+        if (fileName.toLowerCase() === 'dockerfile') return 'dockerfile';
+        return languages[extension] || 'plaintext';
+      }
+
+      function getRunnableLanguageForFile(fileName) {
+        const extension = fileName.toLowerCase().split('.').pop();
+        if (['htm', 'html'].includes(extension)) return 'html';
+        if (['cjs', 'js', 'mjs'].includes(extension)) return 'javascript';
+        if (extension === 'py') return 'python';
+        return '';
+      }
+
+      function normalizeProjectPath(path) {
+        const normalized = String(path || '').trim().replace(/\\/g, '/');
+        if (!normalized || normalized.length > 240 || normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized)) {
+          throw new Error('Use a relative project path up to 240 characters.');
+        }
+        const segments = normalized.split('/');
+        if (segments.some((segment) => !segment || segment === '.' || segment === '..')) {
+          throw new Error('Project paths cannot contain empty, "." or ".." segments.');
+        }
+        if (segments.some((segment) =>
+          /[<>:"|?*\u0000-\u001f]/.test(segment) ||
+          /[. ]$/.test(segment) ||
+          /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i.test(segment)
+        )) {
+          throw new Error('Use portable file and folder names that work on Windows.');
+        }
+        return segments.join('/');
+      }
+
+      function renderProjectFiles() {
+        projectFileList.textContent = '';
+        const paths = Array.from(projectFiles.keys()).sort((a, b) => a.localeCompare(b));
+        if (!paths.length) {
+          projectFileList.textContent = 'No files yet. Create a file or ask the agent to build a project.';
+          return;
+        }
+
+        paths.forEach((path) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = `project-file-item${path === activeCodeFileName ? ' active' : ''}`;
+          item.setAttribute('role', 'treeitem');
+          item.setAttribute('aria-selected', String(path === activeCodeFileName));
+          item.title = path;
+          item.style.paddingLeft = `${8 + (path.split('/').length - 1) * 12}px`;
+          item.textContent = path;
+          item.addEventListener('click', () => selectProjectFile(path));
+          projectFileList.appendChild(item);
+        });
+      }
+
+      function renderProjectTabs() {
+        projectTabs.textContent = '';
+        openProjectPaths.filter((path) => projectFiles.has(path)).forEach((path) => {
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = `project-tab${path === activeCodeFileName ? ' active' : ''}`;
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-selected', String(path === activeCodeFileName));
+          tab.title = path;
+          tab.textContent = path;
+          tab.addEventListener('click', () => selectProjectFile(path));
+          projectTabs.appendChild(tab);
+        });
+      }
+
+      function getFileExtensionForLanguage(language) {
+        return {
+          html: 'html',
+          javascript: 'js',
+          python: 'py',
+          typescript: 'ts',
+          json: 'json',
+          css: 'css',
+          scss: 'scss',
+          markdown: 'md',
+          yaml: 'yml',
+          xml: 'xml',
+          sql: 'sql',
+          java: 'java',
+          c: 'c',
+          cpp: 'cpp',
+          csharp: 'cs',
+          go: 'go',
+          rust: 'rs',
+          ruby: 'rb',
+          php: 'php',
+          shell: 'sh',
+          powershell: 'ps1',
+          dockerfile: 'dockerfile',
+          swift: 'swift',
+          kotlin: 'kt',
+          lua: 'lua',
+          r: 'r',
+          dart: 'dart',
+          graphql: 'graphql',
+          elixir: 'ex',
+          hcl: 'tf',
+          ini: 'ini',
+          plaintext: 'txt'
+        }[language] || 'txt';
+      }
+
+      function saveActiveProjectFile() {
+        const content = getCodeEditorValue();
+        if (activeCodeFileName && projectFiles.has(activeCodeFileName)) {
+          projectFiles.set(activeCodeFileName, content);
+          return;
+        }
+        if (!content.trim()) return;
+
+        const stem = `untitled.${getFileExtensionForLanguage(codeLanguage.value)}`;
+        let path = stem;
+        let suffix = 2;
+        while (projectFiles.has(path)) {
+          path = `untitled-${suffix}.${getFileExtensionForLanguage(codeLanguage.value)}`;
+          suffix += 1;
+        }
+        projectFiles.set(path, content);
+        activeCodeFileName = path;
+        openProjectPaths.push(path);
+        projectFilePathInput.value = path;
+        renderProjectFiles();
+        renderProjectTabs();
+      }
+
+      function selectProjectFile(path) {
+        if (!projectFiles.has(path)) return;
+        saveActiveProjectFile();
+        if (!openProjectPaths.includes(path)) openProjectPaths.push(path);
+        activeCodeFileName = path;
+        setCodeEditorValue(projectFiles.get(path));
+        const language = getEditorLanguageForFile(path);
+        codeLanguage.value = Array.from(codeLanguage.options).some((option) => option.value === language)
+          ? language
+          : 'plaintext';
+        setCodeEditorLanguage(codeLanguage.value);
+        updateCodeRunAvailability();
+        codeOutput.classList.remove('html-preview');
+        codeOutput.textContent = 'Output will appear here.';
+        resizeCodeOutput();
+        projectFilePathInput.value = path;
+        codeFileStatus.textContent = `${path} · ${codeLanguage.options[codeLanguage.selectedIndex].textContent}`;
+        renderProjectFiles();
+        renderProjectTabs();
+      }
+
+      function createProjectFile(path, content = '') {
+        const safePath = normalizeProjectPath(path);
+        if (projectFiles.has(safePath)) throw new Error(`${safePath} already exists.`);
+        if (projectFiles.size >= MAX_PROJECT_FILE_COUNT) throw new Error(`Projects are limited to ${MAX_PROJECT_FILE_COUNT} files.`);
+        const initialContent = activeCodeFileName ? content : getCodeEditorValue();
+        projectFiles.set(safePath, initialContent);
+        if (!activeCodeFileName) activeCodeFileName = safePath;
+        selectProjectFile(safePath);
+      }
+
+      function renameSelectedProjectFile() {
+        if (!activeCodeFileName) throw new Error('Select a file to rename.');
+        const nextPath = normalizeProjectPath(projectFilePathInput.value);
+        if (nextPath === activeCodeFileName) return;
+        if (projectFiles.has(nextPath)) throw new Error(`${nextPath} already exists.`);
+        saveActiveProjectFile();
+        const contents = projectFiles.get(activeCodeFileName);
+        projectFiles.delete(activeCodeFileName);
+        projectFiles.set(nextPath, contents);
+        openProjectPaths = openProjectPaths.map((path) => path === activeCodeFileName ? nextPath : path);
+        activeCodeFileName = '';
+        selectProjectFile(nextPath);
+      }
+
+      function resetProject() {
+        projectFiles.clear();
+        openProjectPaths.length = 0;
+        activeCodeFileName = '';
+        codeEditorLanguage = 'plaintext';
+        codeLanguage.value = 'plaintext';
+        setCodeEditorLanguage('plaintext');
+        setCodeEditorValue('');
+        updateCodeRunAvailability();
+        renderProjectFiles();
+        renderProjectTabs();
+        projectFilePathInput.value = '';
+        codeOutput.classList.remove('html-preview');
+        codeOutput.textContent = 'Output will appear here.';
+        resizeCodeOutput();
+        codeFileStatus.textContent = 'Empty project. Create a file or ask the agent to build one.';
+      }
+
+      function getProjectFilesForAgent() {
+        saveActiveProjectFile();
+        return Array.from(projectFiles, ([path, content]) => ({ path, content }));
+      }
+
+      function updateCodeRunAvailability() {
+        const canRun = ['html', 'javascript', 'python'].includes(codeLanguage.value);
+        runCodeButton.disabled = !canRun;
+        runCodeButton.title = canRun
+          ? 'Run the current code'
+          : 'In-browser execution supports HTML, JavaScript, and Python; other languages can be edited and agent-assisted.';
+      }
+
+      function ensureMonacoEditor() {
+        if (monacoEditor) return Promise.resolve(monacoEditor);
+        if (monacoLoadingPromise) return monacoLoadingPromise;
+
+        if (codeFileStatus) codeFileStatus.textContent = 'Loading Monaco Editor…';
+        monacoLoadingPromise = new Promise((resolve, reject) => {
+          const startEditor = () => {
+            const amdRequire = window.require;
+            if (typeof amdRequire !== 'function') {
+              reject(new Error('Monaco’s AMD loader did not initialize.'));
+              return;
+            }
+
+            const workerMain = `${MONACO_VS_BASE}/base/worker/workerMain.js`;
+            const workerBootstrap = [
+              `self.MonacoEnvironment = { baseUrl: '${MONACO_ASSET_BASE}/' };`,
+              `importScripts('${workerMain}');`
+            ].join('\n');
+            window.MonacoEnvironment = {
+              getWorkerUrl: () => `data:text/javascript;charset=utf-8,${encodeURIComponent(workerBootstrap)}`
+            };
+            amdRequire.config({ paths: { vs: MONACO_VS_BASE } });
+            amdRequire(['vs/editor/editor.main'], () => {
+              try {
+                monacoEditorContainer.hidden = false;
+                monacoEditor = window.monaco.editor.create(monacoEditorContainer, {
+                  value: codeEditor.value,
+                  language: codeEditorLanguage,
+                  theme: document.body.classList.contains('light-mode') ? 'vs' : 'vs-dark',
+                  automaticLayout: true,
+                  minimap: { enabled: false },
+                  scrollBeyondLastLine: false,
+                  wordWrap: 'on',
+                  tabSize: 2,
+                  fontSize: 14,
+                  ariaLabel: 'Code editor'
+                });
+                monacoEditor.onDidChangeModelContent(() => {
+                  codeEditor.value = monacoEditor.getValue();
+                  saveActiveProjectFile();
+                });
+                monacoEditor.addCommand(
+                  window.monaco.KeyMod.CtrlCmd | window.monaco.KeyCode.Enter,
+                  () => {
+                    if (!runCodeButton.disabled) runCodeButton.click();
+                  }
+                );
+                codeEditor.hidden = true;
+                if (codeFileStatus) codeFileStatus.textContent = 'Monaco Editor ready.';
+                resolve(monacoEditor);
+              } catch (error) {
+                reject(error);
+              }
+            }, reject);
+          };
+
+          if (typeof window.require === 'function') {
+            startEditor();
+            return;
+          }
+
+          const loader = document.createElement('script');
+          loader.src = `${MONACO_VS_BASE}/loader.js`;
+          loader.async = true;
+          loader.crossOrigin = 'anonymous';
+          loader.onload = startEditor;
+          loader.onerror = () => reject(new Error('Monaco could not be loaded from its CDN.'));
+          document.head.appendChild(loader);
+        }).catch((error) => {
+          monacoLoadingPromise = null;
+          monacoEditorContainer.hidden = true;
+          codeEditor.hidden = false;
+          console.error('Could not load Monaco Editor.', error);
+          if (codeFileStatus) {
+            codeFileStatus.textContent = `Monaco could not load; using the basic editor. ${error.message || error}`;
+          }
+          return null;
+        });
+
+        return monacoLoadingPromise;
+      }
+
+      function downloadCodeFile() {
+        const defaultExtension = getFileExtensionForLanguage(codeLanguage.value);
+        const activeFileName = activeCodeFileName.split('/').pop();
+        const fileName = (activeFileName || `untitled.${defaultExtension}`)
+          .replace(/[\\/:*?"<>|]+/g, '_');
+        try {
+          triggerBrowserDownload(new Blob([getCodeEditorValue()], { type: 'text/plain;charset=utf-8' }), fileName);
+          if (codeFileStatus) codeFileStatus.textContent = `Downloaded ${fileName}. It does not overwrite the original file.`;
+        } catch (error) {
+          console.error('Could not download code file.', error);
+          if (codeFileStatus) codeFileStatus.textContent = `Could not download file: ${error.message || error}`;
+        }
+      }
+
+      function triggerBrowserDownload(blob, fileName) {
+        const fileUrl = URL.createObjectURL(blob);
+        const downloadLink = document.createElement('a');
+        try {
+          downloadLink.href = fileUrl;
+          downloadLink.download = fileName;
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+        } finally {
+          downloadLink.remove();
+          window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+        }
+      }
+
+      function loadJsZip() {
+        if (window.JSZip) return Promise.resolve(window.JSZip);
+        if (jsZipLoadingPromise) return jsZipLoadingPromise;
+
+        const jsZipModulePath = `https://cdn.jsdelivr.net/npm/jszip@${JSZIP_VERSION}/dist/jszip.min`;
+        const loadPromise = typeof window.require === 'function' && typeof window.require.config === 'function'
+          ? new Promise((resolve, reject) => {
+              window.require.config({ paths: { jszip: jsZipModulePath } });
+              window.require(['jszip'], (JSZip) => {
+                window.JSZip = JSZip;
+                resolve(JSZip);
+              }, reject);
+            })
+          : new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = `${jsZipModulePath}.js`;
+              script.async = true;
+              script.crossOrigin = 'anonymous';
+              script.onload = () => window.JSZip
+                ? resolve(window.JSZip)
+                : reject(new Error('The ZIP library loaded without initializing.'));
+              script.onerror = () => reject(new Error('Could not load the ZIP library from its CDN.'));
+              document.head.appendChild(script);
+            });
+
+        jsZipLoadingPromise = loadPromise.catch((error) => {
+          jsZipLoadingPromise = null;
+          throw error;
+        });
+        return jsZipLoadingPromise;
+      }
+
+      async function downloadProjectZip() {
+        saveActiveProjectFile();
+        if (!projectFiles.size) {
+          codeFileStatus.textContent = 'Add project files before downloading a ZIP.';
+          return;
+        }
+
+        downloadProjectButton.disabled = true;
+        codeFileStatus.textContent = 'Preparing project ZIP…';
+        try {
+          const JSZip = await loadJsZip();
+          const zip = new JSZip();
+          projectFiles.forEach((content, path) => zip.file(path, content));
+          const blob = await zip.generateAsync({ type: 'blob' });
+          const projectName = (projectNameInput.value.trim() || 'project')
+            .replace(/[\\/:*?"<>|]+/g, '-')
+            .replace(/^\.+|\.+$/g, '') || 'project';
+          triggerBrowserDownload(blob, `${projectName}.zip`);
+          codeFileStatus.textContent = `Downloaded ${projectName}.zip with ${projectFiles.size} project files.`;
+        } catch (error) {
+          console.error('Could not download project ZIP.', error);
+          codeFileStatus.textContent = `Could not create project ZIP: ${error.message || error}`;
+        } finally {
+          downloadProjectButton.disabled = false;
+        }
+      }
+
+      function isOpenVsxUrl(value) {
+        try {
+          return new URL(value).origin === 'https://open-vsx.org';
+        } catch {
+          return false;
+        }
+      }
+
+      function isPortableVsixUrl(value) {
+        if (!isOpenVsxUrl(value)) return false;
+        const segments = new URL(value).pathname.split('/').filter(Boolean);
+        const apiIndex = segments.indexOf('api');
+        const possiblePlatform = segments[apiIndex + 3];
+        return !possiblePlatform || /^v?\d/.test(possiblePlatform);
+      }
+
+      function renderOpenVsxResults(extensions) {
+        extensionResults.textContent = '';
+        const available = extensions.filter((extension) =>
+          !extension.deprecated && (isOpenVsxUrl(extension.files?.download) || isOpenVsxUrl(extension.url))
+        );
+        if (!available.length) {
+          extensionResults.textContent = 'No compatible packages were found for that search.';
+          return;
+        }
+
+        available.forEach((extension) => {
+          const card = document.createElement('article');
+          card.className = 'extension-card';
+          card.setAttribute('role', 'listitem');
+          const title = document.createElement('h4');
+          title.textContent = extension.displayName || extension.name;
+          const publisher = document.createElement('p');
+          publisher.textContent = `${extension.namespace}.${extension.name} · ${extension.version}`;
+          const description = document.createElement('p');
+          description.textContent = extension.description || 'No description provided.';
+          const stats = document.createElement('p');
+          stats.textContent = `${Number(extension.downloadCount || 0).toLocaleString()} downloads${extension.verified ? ' · verified publisher' : ''}`;
+          const packageLink = document.createElement('a');
+          const hasDirectDownload = isPortableVsixUrl(extension.files?.download);
+          if (hasDirectDownload) {
+            packageLink.href = extension.files.download;
+            packageLink.target = '_blank';
+            packageLink.rel = 'noopener noreferrer';
+            packageLink.textContent = 'Download VSIX';
+          } else {
+            packageLink.textContent = 'Choose a compatible package from Details';
+          }
+          const detailsLink = document.createElement('a');
+          if (isOpenVsxUrl(extension.url)) {
+            detailsLink.href = extension.url;
+            detailsLink.target = '_blank';
+            detailsLink.rel = 'noopener noreferrer';
+            detailsLink.textContent = 'Details';
+          }
+          card.append(title, publisher, description, stats, packageLink);
+          if (detailsLink.hasAttribute('href')) card.appendChild(detailsLink);
+          extensionResults.appendChild(card);
+        });
+      }
+
+      async function searchOpenVsxExtensions(query) {
+        const searchTerm = query.trim();
+        if (!searchTerm) {
+          extensionResults.textContent = 'Enter a search term to find extensions.';
+          return;
+        }
+
+        const submitButton = extensionSearchForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        extensionResults.textContent = `Searching Open VSX for “${searchTerm}”…`;
+        try {
+          const url = new URL('https://open-vsx.org/api/-/search');
+          url.searchParams.set('query', searchTerm);
+          url.searchParams.set('size', '12');
+          url.searchParams.set('sortBy', 'downloadCount');
+          url.searchParams.set('sortOrder', 'desc');
+          const response = await fetch(url, { headers: { Accept: 'application/json' } });
+          if (!response.ok) throw new Error(`Open VSX returned HTTP ${response.status}.`);
+          const result = await response.json();
+          if (!Array.isArray(result.extensions)) throw new Error('Open VSX returned an unexpected response.');
+          renderOpenVsxResults(result.extensions);
+        } catch (error) {
+          console.error('Open VSX search failed.', error);
+          extensionResults.textContent = `Could not search Open VSX: ${error.message || error}`;
+          const fallback = document.createElement('a');
+          fallback.href = `https://open-vsx.org/?query=${encodeURIComponent(searchTerm)}`;
+          fallback.target = '_blank';
+          fallback.rel = 'noopener noreferrer';
+          fallback.textContent = 'Search on Open VSX';
+          extensionResults.appendChild(fallback);
+        } finally {
+          submitButton.disabled = false;
+        }
+      }
+
       const messageLog = [];
       const MAX_SAVED_CHATS = 1000;
       const CHAT_LIMIT_ERROR = 'You have reached the 1,000-chat limit. Delete a chat from Recents before creating another. Paid upgrades are not available yet.';
@@ -3492,7 +4447,6 @@
             clerkInstance.mountSignIn(clerkSignInContainer, {
               appearance: {
                 elements: {
-                  footer: { display: 'none' },
                   rootBox: { width: '100%', maxWidth: '100%' },
                   cardBox: { width: '100%', minWidth: '0', maxWidth: '100%' }
                 }
@@ -3588,17 +4542,19 @@
         }
       }
 
-      async function getGroqReply(message, imageDataUrl = '') {
+      async function getGroqReply(message, imageDataUrl = '', requestOptions = {}) {
         const proxyUrl = getGroqProxyUrl();
         if (!proxyUrl) return null;
 
-        const recentConversation = messageLog
-          .slice(0, -1)
-          .slice(-10)
-          .map((entry) => ({
-            role: entry.role,
-            content: entry.content
-          }));
+        const recentConversation = requestOptions.includeRecentConversation === false
+          ? []
+          : messageLog
+            .slice(0, -1)
+            .slice(-10)
+            .map((entry) => ({
+              role: entry.role,
+              content: entry.content
+            }));
         const userContent = imageDataUrl
           ? [
               { type: 'text', text: message || 'Describe this image.' },
@@ -3612,21 +4568,21 @@
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            model: imageDataUrl ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-20b',
+            model: imageDataUrl ? 'qwen/qwen3.8-27b' : requestOptions.model || 'openai/gpt-oss-20b',
             messages: [
               {
                 role: 'system',
                 content: imageDataUrl
                   ? 'You are a helpful chatbot. Answer clearly, accurately, and concisely using the supplied image when relevant.'
-                  : 'You are a helpful chatbot. Answer clearly, accurately, and concisely. Use browser_search for current, recent, or time-sensitive information, and cite the sources it returns. For stable topics, answer without searching.'
+                  : requestOptions.systemPrompt || 'You are a helpful chatbot. Answer clearly, accurately, and concisely. Use browser_search for current, recent, or time-sensitive information, and cite the sources it returns. For stable topics, answer without searching.'
               },
               ...recentConversation,
               { role: 'user', content: userContent }
             ],
-            temperature: 0.7,
-            max_tokens: imageDataUrl ? 768 : 1024,
-            enable_browser_search: !imageDataUrl,
-            reasoning_effort: imageDataUrl ? 'none' : 'low'
+            temperature: requestOptions.temperature ?? 0.7,
+            max_tokens: imageDataUrl ? 768 : requestOptions.maxTokens ?? 1024,
+            enable_browser_search: imageDataUrl ? false : requestOptions.enableBrowserSearch ?? true,
+            reasoning_effort: imageDataUrl ? 'none' : requestOptions.reasoningEffort ?? 'low'
           })
         });
 
@@ -3641,7 +4597,7 @@
 
         const rawReply = data.choices?.[0]?.message?.content?.trim();
         if (!rawReply) throw new Error('Groq returned an empty response.');
-        return cleanAssistantText(rawReply);
+        return requestOptions.cleanResponse === false ? rawReply : cleanAssistantText(rawReply);
       }
 
       function cleanAssistantText(text) {
@@ -3740,6 +4696,9 @@
       function applyTheme(theme) {
         const isLight = theme === 'light';
         document.body.classList.toggle('light-mode', isLight);
+        if (monacoEditor && window.monaco?.editor) {
+          window.monaco.editor.setTheme(isLight ? 'vs' : 'vs-dark');
+        }
         if (themeToggle) themeToggle.checked = isLight;
         const labelText = document.getElementById('themeLabel');
         if (labelText) labelText.textContent = isLight ? 'Light mode' : 'Dark mode';
@@ -4423,8 +5382,8 @@
       }
 
       async function checkCode() {
-        const code = codeEditor.value.trim();
-        const language = codeLanguage.value;
+        const code = getCodeEditorValue().trim();
+        const language = getCodeEditorLanguage();
         codeOutput.classList.remove('html-preview');
 
         if (!code) {
@@ -4444,7 +5403,7 @@
             'Do not run the code or invent errors. If it is valid, say so clearly.',
             '',
             code
-          ].join('\n'));
+          ].join('\n'), '', { includeRecentConversation: false, enableBrowserSearch: false });
           if (review) {
             codeOutput.textContent = `Groq code review:\n${review}`;
             return;
@@ -4460,8 +5419,8 @@
       }
 
       async function runCodeAgent(task, customInstruction = '') {
-        const code = codeEditor.value.trim();
-        const language = codeLanguage.value;
+        const code = getCodeEditorValue().trim();
+        const language = getCodeEditorLanguage();
         if (!code) {
           codeOutput.textContent = 'Enter some code for the agent to use.';
           resizeCodeOutput();
@@ -4489,19 +5448,128 @@
             'Be concise and do not invent problems.',
             '',
             code
-          ].join('\n'));
+          ].join('\n'), '', { includeRecentConversation: false, enableBrowserSearch: false, cleanResponse: false });
           if (!response) throw new Error('The hosted Groq proxy is not configured.');
           const codeBlock = response.match(/```(?:[a-zA-Z0-9+#.-]+)?\s*\n([\s\S]*?)```/);
           const asksForCode = /\b(?:write|create|generate|implement|build|develop)\b[\s\S]{0,40}\b(?:code|script|function|program|app)\b/i.test(instruction);
           if (asksForCode && codeBlock) {
-            codeEditor.value = codeBlock[1].trim();
+            setCodeEditorValue(codeBlock[1].trim());
             codeOutput.textContent = `Code Agent · ${taskLabel}: Code written to the editor.`;
-            codeEditor.focus();
+            focusCodeEditor();
           } else {
-            codeOutput.textContent = `Code Agent · ${taskLabel}:\n${response}`;
+            codeOutput.textContent = `Code Agent · ${taskLabel}:\n${cleanAssistantText(response)}`;
           }
         } catch (error) {
           codeOutput.textContent = `Code Agent could not complete the task.\n${error.message || error}`;
+        } finally {
+          agentActionButtons.forEach((button) => { button.disabled = false; });
+          if (agentStatus) agentStatus.textContent = 'Ready';
+          resizeCodeOutput();
+        }
+      }
+
+      function parseProjectAgentResponse(response) {
+        const fencedJson = response.match(/```json\s*([\s\S]*?)```/i);
+        const source = (fencedJson ? fencedJson[1] : response).trim();
+        let result;
+        try {
+          result = JSON.parse(source);
+        } catch {
+          throw new Error('The agent did not return valid project JSON. Try again with a smaller project request.');
+        }
+        if (!result || !Array.isArray(result.files) || !result.files.length) {
+          throw new Error('The agent returned no project files. Try a more specific request.');
+        }
+        if (result.files.length > MAX_PROJECT_FILE_COUNT) {
+          throw new Error(`The project agent may update at most ${MAX_PROJECT_FILE_COUNT} files per request.`);
+        }
+
+        const seenPaths = new Set();
+        const updates = result.files.map((file) => {
+          if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') {
+            throw new Error('Each generated file must include a path and text content.');
+          }
+          const path = normalizeProjectPath(file.path);
+          if (seenPaths.has(path)) throw new Error(`The agent returned ${path} more than once.`);
+          if (file.content.includes('\0')) throw new Error(`The agent returned binary content for ${path}.`);
+          if (new Blob([file.content]).size > MAX_CODE_FILE_SIZE) {
+            throw new Error(`${path} is larger than the 5 MB per-file limit.`);
+          }
+          seenPaths.add(path);
+          return { path, content: file.content };
+        });
+
+        const resultingPaths = new Set([...projectFiles.keys(), ...seenPaths]);
+        if (resultingPaths.size > MAX_PROJECT_FILE_COUNT) {
+          throw new Error(`Projects are limited to ${MAX_PROJECT_FILE_COUNT} files.`);
+        }
+        const changedPaths = new Set(updates.map((file) => file.path));
+        const totalSize = Array.from(projectFiles.entries()).reduce((size, [path, content]) => {
+          return size + (changedPaths.has(path) ? 0 : new Blob([content]).size);
+        }, 0) + updates.reduce((size, file) => size + new Blob([file.content]).size, 0);
+        if (totalSize > MAX_PROJECT_TOTAL_SIZE) {
+          throw new Error('The updated project would exceed the 25 MB workspace limit.');
+        }
+
+        return {
+          summary: typeof result.summary === 'string' ? result.summary.trim() : 'Project files updated.',
+          files: updates
+        };
+      }
+
+      async function runProjectAgent() {
+        const instruction = agentPrompt.value.trim();
+        if (!instruction) {
+          agentPrompt.focus();
+          return;
+        }
+
+        const currentFiles = getProjectFilesForAgent();
+        const contextSize = currentFiles.reduce((size, file) => size + file.path.length + file.content.length, 0);
+        if (contextSize > MAX_AGENT_PROJECT_SIZE) {
+          codeOutput.textContent = 'The project is too large to send to the agent. Keep the project under 100,000 characters or remove files first.';
+          resizeCodeOutput();
+          return;
+        }
+
+        agentActionButtons.forEach((button) => { button.disabled = true; });
+        if (agentStatus) agentStatus.textContent = 'Building…';
+        codeOutput.classList.remove('html-preview');
+        codeOutput.textContent = 'Project Agent is planning your changes…';
+        resizeCodeOutput();
+
+        try {
+          const response = await getGroqReply([
+            'You are an AI coding agent. Build complete multi-file projects from scratch and make requested changes across existing files.',
+            'Return only valid JSON with this shape: {"summary":"short result","files":[{"path":"relative/path.ext","content":"complete file contents"}]}.',
+            'Return only the files to create or update. Existing files not listed must remain unchanged; never delete files.',
+            'Use relative paths only, no ".." segments, no binaries, no secrets, and no Markdown fences.',
+            'Do not claim to have run or tested code. The user must explicitly run code in the workspace.',
+            `User request:\n${instruction}`,
+            `Current project files:\n${JSON.stringify(currentFiles)}`
+          ].join('\n\n'), '', {
+            includeRecentConversation: false,
+            enableBrowserSearch: false,
+            maxTokens: 4096,
+            temperature: 0.2,
+            systemPrompt: 'You are a senior software engineer who builds practical, complete software projects. Follow the user request and return accurate file contents in the required JSON format.',
+            cleanResponse: false
+          });
+          if (!response) throw new Error('The hosted Groq proxy returned an empty response.');
+
+          const result = parseProjectAgentResponse(response);
+          saveActiveProjectFile();
+          activeCodeFileName = '';
+          result.files.forEach(({ path, content }) => {
+            projectFiles.set(path, content);
+            if (!openProjectPaths.includes(path)) openProjectPaths.push(path);
+          });
+          renderProjectFiles();
+          selectProjectFile(result.files[0].path);
+          codeOutput.textContent = `Project Agent · ${result.summary}\nUpdated files:\n${result.files.map((file) => `- ${file.path}`).join('\n')}`;
+        } catch (error) {
+          console.error('Project Agent failed.', error);
+          codeOutput.textContent = `Project Agent could not update the project.\n${error.message || error}`;
         } finally {
           agentActionButtons.forEach((button) => { button.disabled = false; });
           if (agentStatus) agentStatus.textContent = 'Ready';
@@ -4974,12 +6042,18 @@
           Object.entries(panels).forEach(([key, panel]) => {
             panel.classList.toggle('active', key === selectedTab);
           });
+          if (selectedTab === 'code') void ensureMonacoEditor();
         });
       });
 
       if (runCodeButton) {
         runCodeButton.addEventListener('click', async () => {
-          const code = codeEditor.value;
+          const code = getCodeEditorValue();
+          if (!['html', 'javascript', 'python'].includes(codeLanguage.value)) {
+            codeOutput.textContent = 'Run is available for HTML, JavaScript, and Python.';
+            resizeCodeOutput();
+            return;
+          }
           if (codeLanguage.value === 'html') {
             codeOutput.classList.add('html-preview');
             codeOutput.innerHTML = '';
@@ -5034,11 +6108,11 @@
 
       if (clearCodeButton) {
         clearCodeButton.addEventListener('click', () => {
-          codeEditor.value = '';
+          setCodeEditorValue('');
           codeOutput.classList.remove('html-preview');
           codeOutput.textContent = 'Output will appear here.';
           resizeCodeOutput();
-          codeEditor.focus();
+          focusCodeEditor();
         });
       }
 
@@ -5046,21 +6120,10 @@
         checkCodeButton.addEventListener('click', checkCode);
       }
 
-      if (askAgentButton) {
-        askAgentButton.addEventListener('click', () => {
-          const prompt = agentPrompt.value.trim();
-          if (!prompt) {
-            agentPrompt.focus();
-            return;
-          }
-          runCodeAgent('', prompt);
-        });
-      }
-
       if (fixCodeButton) {
         fixCodeButton.addEventListener('click', () => {
-          const language = codeLanguage.value;
-          const originalCode = codeEditor.value;
+          const language = getCodeEditorLanguage();
+          const originalCode = getCodeEditorValue();
           let fixedCode = originalCode
             .replace(/[“”]/g, '"')
             .replace(/[‘’]/g, "'")
@@ -5087,12 +6150,12 @@
               changes.push('added a missing HTML doctype');
             }
           }
-          codeEditor.value = fixedCode;
+          setCodeEditorValue(fixedCode);
           codeOutput.textContent = changes.length
             ? `Fixed: ${changes.join(', ')}. Run the code to check the result.`
             : 'No common syntax issues were found. Run the code to check it.';
           resizeCodeOutput();
-          codeEditor.focus();
+          focusCodeEditor();
         });
       }
 
@@ -5223,16 +6286,68 @@
       function loadCodeExample(language, force = false) {
         if (!codeEditor || !codeLanguage) return;
 
-        const currentValue = codeEditor.value.trim();
+        if (activeCodeFileName) {
+          setCodeEditorLanguage(language);
+          updateCodeRunAvailability();
+          codeFileStatus.textContent = `${activeCodeFileName} · ${codeLanguage.options[codeLanguage.selectedIndex].textContent}`;
+          return;
+        }
+
+        const currentValue = getCodeEditorValue().trim();
         const currentExample = codeExamples[language];
         const otherExamples = Object.values(codeExamples).filter((example) => example !== currentExample);
         const shouldReplace = force || !currentValue || otherExamples.includes(currentValue) || currentValue === 'Output will appear here.';
 
-        if (shouldReplace) {
-          codeEditor.value = currentExample;
+        if (shouldReplace && currentExample) {
+          setCodeEditorValue(currentExample);
           codeOutput.classList.remove('html-preview');
           codeOutput.textContent = 'Output will appear here.';
           resizeCodeOutput();
+        }
+        setCodeEditorLanguage(language);
+        updateCodeRunAvailability();
+      }
+
+      async function importProjectFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        try {
+          if (files.length > MAX_PROJECT_FILE_COUNT) {
+            throw new Error(`Choose no more than ${MAX_PROJECT_FILE_COUNT} files at once.`);
+          }
+          const imported = await Promise.all(files.map(async (file) => {
+            const path = normalizeProjectPath(file.webkitRelativePath || file.name);
+            if (file.size > MAX_CODE_FILE_SIZE) throw new Error(`${path} is larger than the 5 MB per-file limit.`);
+            const content = await file.text();
+            if (content.includes('\0')) throw new Error(`${path} appears to be a binary file.`);
+            return { path, content, size: file.size };
+          }));
+
+          const importedPaths = new Set(imported.map((file) => file.path));
+          if (importedPaths.size !== imported.length) throw new Error('The selected files contain duplicate project paths.');
+          const resultingCount = new Set([...projectFiles.keys(), ...importedPaths]).size;
+          if (resultingCount > MAX_PROJECT_FILE_COUNT) {
+            throw new Error(`Projects are limited to ${MAX_PROJECT_FILE_COUNT} files.`);
+          }
+          const projectedSize = Array.from(projectFiles.entries()).reduce((size, [path, content]) => {
+            return size + (importedPaths.has(path) ? 0 : new Blob([content]).size);
+          }, 0) + imported.reduce((size, file) => size + file.size, 0);
+          if (projectedSize > MAX_PROJECT_TOTAL_SIZE) {
+            throw new Error('Projects are limited to 25 MB total.');
+          }
+
+          saveActiveProjectFile();
+          imported.forEach(({ path, content }) => projectFiles.set(path, content));
+          imported.forEach(({ path }) => {
+            if (!openProjectPaths.includes(path)) openProjectPaths.push(path);
+          });
+          renderProjectFiles();
+          selectProjectFile(imported[0].path);
+          codeFileStatus.textContent = `Opened ${imported.length} file${imported.length === 1 ? '' : 's'} into the project.`;
+        } catch (error) {
+          console.error('Could not open project files.', error);
+          codeFileStatus.textContent = `Could not open files: ${error.message || error}`;
         }
       }
 
@@ -5242,13 +6357,140 @@
         });
       }
 
+      if (openCodeFileButton && codeFileInput) {
+        openCodeFileButton.addEventListener('click', () => codeFileInput.click());
+      }
+
+      if (codeFileInput) codeFileInput.addEventListener('change', (event) => {
+        void importProjectFiles(event.target.files);
+        codeFileInput.value = '';
+      });
+
+      if (openCodeFolderButton && codeFolderInput) {
+        openCodeFolderButton.addEventListener('click', () => codeFolderInput.click());
+        codeFolderInput.addEventListener('change', (event) => {
+          void importProjectFiles(event.target.files);
+          codeFolderInput.value = '';
+        });
+      }
+
+      if (downloadCodeFileButton) {
+        downloadCodeFileButton.addEventListener('click', downloadCodeFile);
+      }
+
+      if (downloadProjectButton) {
+        downloadProjectButton.addEventListener('click', downloadProjectZip);
+      }
+
+      document.getElementById('newProjectButton').addEventListener('click', () => {
+        if (projectFiles.size && !window.confirm('Start a new empty project? Download your current project first if you need a copy.')) return;
+        resetProject();
+        projectNameInput.value = 'my-project';
+      });
+
+      document.getElementById('addProjectFileButton').addEventListener('click', () => {
+        try {
+          createProjectFile(projectFilePathInput.value);
+          codeFileStatus.textContent = `Created ${activeCodeFileName}.`;
+          focusCodeEditor();
+        } catch (error) {
+          codeFileStatus.textContent = `Could not create file: ${error.message || error}`;
+        }
+      });
+
+      document.getElementById('renameProjectFileButton').addEventListener('click', () => {
+        try {
+          const previousPath = activeCodeFileName;
+          renameSelectedProjectFile();
+          codeFileStatus.textContent = `Renamed ${previousPath} to ${activeCodeFileName}.`;
+        } catch (error) {
+          codeFileStatus.textContent = `Could not rename file: ${error.message || error}`;
+        }
+      });
+
+      document.getElementById('deleteProjectFileButton').addEventListener('click', () => {
+        if (!activeCodeFileName) {
+          codeFileStatus.textContent = 'Select a file to delete.';
+          return;
+        }
+        if (!window.confirm(`Delete ${activeCodeFileName} from this project?`)) return;
+        saveActiveProjectFile();
+        projectFiles.delete(activeCodeFileName);
+        openProjectPaths = openProjectPaths.filter((path) => path !== activeCodeFileName);
+        activeCodeFileName = '';
+        const nextPath = openProjectPaths[openProjectPaths.length - 1] || projectFiles.keys().next().value;
+        if (nextPath) {
+          selectProjectFile(nextPath);
+        } else {
+          setCodeEditorValue('');
+          renderProjectFiles();
+          renderProjectTabs();
+          projectFilePathInput.value = '';
+          codeLanguage.value = 'plaintext';
+          setCodeEditorLanguage('plaintext');
+          updateCodeRunAvailability();
+        }
+        codeFileStatus.textContent = 'Deleted the selected file from this project.';
+      });
+
+      document.querySelectorAll('.code-activity-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const showExtensions = button.dataset.codeView === 'extensions';
+          projectExplorerView.hidden = showExtensions;
+          extensionsView.hidden = !showExtensions;
+          document.querySelectorAll('.code-activity-button').forEach((activityButton) => {
+            const selected = activityButton === button;
+            activityButton.classList.toggle('active', selected);
+            activityButton.setAttribute('aria-pressed', String(selected));
+          });
+        });
+      });
+
+      if (extensionSearchForm) {
+        extensionSearchForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          void searchOpenVsxExtensions(extensionSearchInput.value);
+        });
+      }
+
+      if (askAgentButton) {
+        askAgentButton.addEventListener('click', () => {
+          const prompt = agentPrompt.value.trim();
+          if (!prompt) {
+            agentPrompt.focus();
+            return;
+          }
+          runCodeAgent('', prompt);
+        });
+      }
+
+      if (buildProjectButton) {
+        buildProjectButton.addEventListener('click', () => void runProjectAgent());
+      }
+
+      if (clearOutputButton) {
+        clearOutputButton.addEventListener('click', () => {
+          codeOutput.classList.remove('html-preview');
+          codeOutput.textContent = 'Output will appear here.';
+          resizeCodeOutput();
+        });
+      }
+
+      if (codeLanguage) {
+        renderProjectFiles();
+        renderProjectTabs();
+        updateCodeRunAvailability();
+      }
+
       if (codeEditor) {
+        codeEditor.addEventListener('input', saveActiveProjectFile);
         codeEditor.addEventListener('keydown', (event) => {
           if (event.key === 'Tab') {
             event.preventDefault();
             const start = codeEditor.selectionStart;
             codeEditor.value = `${codeEditor.value.slice(0, start)}  ${codeEditor.value.slice(codeEditor.selectionEnd)}`;
             codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
+            saveActiveProjectFile();
           }
           if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
             event.preventDefault();

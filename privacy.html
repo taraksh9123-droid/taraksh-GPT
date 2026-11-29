@@ -58,7 +58,7 @@
     <main>
       <p><a href="./">Back to Taraksh GPT</a></p>
       <h1>Privacy Policy</h1>
-      <p class="updated">Effective date: November 27, 2026</p>
+      <p class="updated">Effective date: November 29, 2026</p>
       <p>
         This policy explains how Taraksh GPT, a browser-based chat, coding, and search assistant
         created by Taraksh Choudhary, accesses and handles information when you use the app.
@@ -86,9 +86,27 @@
       </p>
       <ul>
         <li>
-          When you use Smart chat, code review, or AI-generated chat titles, relevant prompts and
-          conversation text are sent through the app's Cloudflare Worker to Groq to produce a
-          response or title.
+          When you use Smart chat or AI-generated chat titles, relevant prompts and conversation
+          context are sent through the app's Cloudflare Worker to Groq. <strong>Check code</strong>
+          and single-file Code Agent requests send the active file and your prompt.
+          <strong>Build / edit project</strong> sends your prompt and the current project files.
+          These code requests do not include your unrelated chat history.
+        </li>
+        <li>
+          Local code files are opened and edited in your browser. Opening or editing files does
+          not upload them; project contents are sent to Groq only when you explicitly choose a code
+          review or Code Agent action. Downloads save copies and do not overwrite the original
+          files.
+        </li>
+        <li>
+          Monaco Editor and (when you download a project ZIP) JSZip are loaded from the jsDelivr
+          CDN. The CDN receives those asset requests and network metadata, but the app does not
+          send your project contents to the CDN. ZIP files are generated locally in your browser.
+        </li>
+        <li>
+          Extension searches send your search terms to the Open VSX registry. If you choose a
+          package, your browser opens Open VSX to view details or download its VSIX file. This app
+          does not install or run the downloaded extension.
         </li>
         <li>
           When you request an image, the image prompt is sent to Cloudflare Workers AI. The

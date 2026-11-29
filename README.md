@@ -6,7 +6,11 @@ A browser-based AI assistant for chat, coding, web searches, weather updates, im
 
 - **Smart chat mode** powered by Groq
 - **Normal mode** with built-in browser responses and web search helpers
-- **Code workspace** for HTML, JavaScript, and Python
+- **VS Code-style code workspace** with Monaco, project explorer, open-file tabs, and support for editing many languages
+- **Multi-file projects** with file/folder import, create/rename/delete, and project ZIP downloads
+- **Open VSX extensions panel** for searching and downloading compatible VSIX packages
+- **Project Agent** that can generate or update multi-file projects from natural-language instructions
+- **In-browser execution** for HTML, JavaScript, and Python
 - **Code execution** for browser JavaScript, HTML previews, and Python through Pyodide
 - **Code Agent** that can review, explain, improve, or write code directly into the editor
 - **Calculator** with keyboard-friendly controls
@@ -30,7 +34,7 @@ A browser-based AI assistant for chat, coding, web searches, weather updates, im
 
 The project is a static, browser-first application with a small server-side proxy:
 
-- **Frontend:** `index.html` contains the page markup, styles, and vanilla JavaScript. It manages the interface, chat state, local guest storage, exports, browser features, and calls to external services. There is no bundler or compile step.
+- **Frontend:** `index.html` contains the page markup, styles, and vanilla JavaScript. It manages the interface, chat state, local guest storage, exports, browser features, and calls to external services. Monaco Editor is loaded from a pinned jsDelivr release when the Code workspace opens; a basic text editor remains available if the CDN cannot load. There is no bundler or compile step.
 - **Public configuration:** `config.js` supplies the deployed Worker URL and Clerk publishable key. These values are visible to website visitors and must never contain private API keys or secrets.
 - **Backend:** `worker.js` runs on Cloudflare Workers. It proxies Smart mode requests to Groq, generates images with Workers AI, verifies Clerk session tokens, and accesses D1 for account history.
 - **Account database:** `schema.sql` defines the D1 tables for Clerk users and saved chats.
@@ -46,8 +50,11 @@ The project is a static, browser-first application with a small server-side prox
 | Clerk sign-in | Browser → Clerk JavaScript SDK; browser sends a Clerk session token to the Worker for verification |
 | Signed-in history | Browser → Worker `/api/chats...` → Cloudflare D1, scoped to the verified account |
 | Guest history | Browser → this browser's `localStorage`; it is not uploaded unless the user signs in and history migration runs |
+| Local code files | Browser file/folder picker → in-memory project workspace → browser download/ZIP; contents are sent to Groq only when the user explicitly requests a code review or Code Agent task |
+| Extension search | Browser → Open VSX search API; VSIX packages are downloaded from Open VSX and are not installed or run in this app |
 | Normal-mode web search and weather | Browser → DuckDuckGo and Open-Meteo |
 | Python | Browser downloads Pyodide when Python execution is used |
+| Project ZIP | Browser loads pinned JSZip from jsDelivr and creates the archive locally; project contents are not uploaded to the CDN |
 
 The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and returns CORS headers for approved origins. Browser code does not receive the Groq API key or Clerk secret key.
 
@@ -60,7 +67,10 @@ The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and ret
 - In Smart mode, after the first exchange the app makes a separate Groq request to create a concise session title. If title generation fails, the first prompt is used as a fallback; old chats with that fallback title retry title generation when opened in Smart mode. Normal mode does not request AI titles.
 - Markdown tables and inline formatting in assistant replies are rendered in the chat. The application stores message content so history can be restored and exported.
 - TXT and Markdown exports download the current conversation. PDF uses the browser print dialog; choose **Save as PDF**. Generated images are included in saved history and supported exports.
-- The Code workspace can run JavaScript in the browser, show HTML previews, load Pyodide for Python, and use the Code Agent to explain, review, fix, or create code in the editor.
+- The Code workspace presents an activity bar, Explorer, project file list, tabs, output panel, and agent sidebar. Monaco provides syntax highlighting for many languages; HTML, JavaScript, and Python can run in-browser. Other languages can be edited and handled by the agent, but are not executed by this static app.
+- Open files or folders from the computer, edit them in the project workspace, and download an individual file or a ZIP copy. Imports are kept in browser memory and do not overwrite originals.
+- **Build / edit project** sends the explicit prompt and current project files to Groq through the Worker. It creates or updates files in the explorer; it does not delete files or execute generated code. **Check code** and single-file agent requests send only the active file and prompt. Opening or editing files alone does not upload them.
+- The **Open VSX** panel searches the Open VSX registry and links to package downloads/details. This static Monaco app cannot install or run VS Code extensions; install a downloaded VSIX in a compatible desktop IDE.
 - Voice recognition, speech synthesis, Python, image understanding, and network-backed services depend on browser support and connectivity. Image understanding requires the configured Worker and Groq vision-model availability.
 
 ### Saved data and limits
