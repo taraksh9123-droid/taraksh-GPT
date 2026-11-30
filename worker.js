@@ -247,6 +247,33 @@ async function handleChats(request, env, url, corsHeaders, allowedOrigins) {
   return errorResponse('Method not allowed.', 405, corsHeaders);
 }
 
+async function handleAccount(request, env, corsHeaders, allowedOrigins) {
+  if (request.method !== 'PUT') return errorResponse('Method not allowed.', 405, corsHeaders);
+  if (!env.CHAT_HISTORY) return errorResponse('Cloudflare D1 binding CHAT_HISTORY is not configured.', 503, corsHeaders);
+  if (!env.CLERK_ISSUER) return errorResponse('Set CLERK_ISSUER on the Cloudflare Worker to enable Clerk authentication.', 503, corsHeaders);
+
+  const session = await getClerkSession(request, env, allowedOrigins);
+  if (!session) return errorResponse('Your Clerk session is invalid or expired. Sign in again to register your account.', 401, corsHeaders);
+
+  const profile = await readJson(request);
+  if (!profile || typeof profile !== 'object' || Array.isArray(profile) ||
+      typeof profile.email !== 'string' || typeof profile.name !== 'string') {
+    return errorResponse('A valid account email and name are required.', 400, corsHeaders);
+  }
+  const email = profile.email.trim().slice(0, 320);
+  const name = profile.name.trim().slice(0, 200);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return errorResponse('A valid account email is required.', 400, corsHeaders);
+  }
+
+  const now = new Date().toISOString();
+  await env.CHAT_HISTORY.prepare(
+    'UPDATE users SET email = COALESCE(NULLIF(?, \'\'), email), ' +
+    'name = COALESCE(NULLIF(?, \'\'), name), updated_at = ? WHERE id = ?'
+  ).bind(email, name, now, session.user_id).run();
+  return jsonResponse({ ok: true }, 200, corsHeaders);
+}
+
 async function handleGroq(request, env, corsHeaders) {
   const groqApiKey = env.GROQ_API_KEY || env.Groq_Api_key;
   if (!groqApiKey) return errorResponse('GROQ_API_KEY is not configured on the Worker.', 500, corsHeaders);
@@ -341,6 +368,9 @@ export default {
       if (url.pathname === '/api/images/generate') {
         if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
         return await handleImageGeneration(request, env, corsHeaders);
+      }
+      if (url.pathname === '/api/account') {
+        return await handleAccount(request, env, corsHeaders, allowedOrigins);
       }
       if (url.pathname === '/api/chats' || url.pathname.startsWith('/api/chats/')) {
         return await handleChats(request, env, url, corsHeaders, allowedOrigins);

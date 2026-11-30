@@ -2114,6 +2114,7 @@
 
       .account-identity {
         display: block;
+        flex: 1 1 100%;
         min-width: 0;
         color: var(--text);
         font-size: 0.82rem;
@@ -3082,6 +3083,467 @@
         .quick-start-btn { min-height: 64px; }
       }
 
+        .app-shell {
+          display: grid;
+          grid-template-rows: 34px minmax(0, 1fr) 22px;
+          height: 100dvh;
+          min-height: 0;
+          padding: 0;
+          background: #1e1e1e;
+        }
+
+        .workbench-titlebar,
+        .workbench-statusbar {
+          display: flex;
+          align-items: center;
+          min-width: 0;
+          color: #cccccc;
+          font: 12px/1 "Segoe UI", sans-serif;
+        }
+
+        .workbench-titlebar {
+          justify-content: space-between;
+          gap: 12px;
+          padding: 0 12px;
+          border-bottom: 1px solid #181818;
+          background: #323233;
+        }
+
+        .workbench-brand,
+        .workbench-active-view,
+        .workbench-titlebar-status,
+        .workbench-statusbar span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .workbench-brand {
+          color: #f3f3f3;
+          font-weight: 600;
+        }
+
+        .workbench-active-view { color: #d7d7d7; }
+        .workbench-titlebar-status { color: #a9a9a9; }
+
+        .workbench-statusbar {
+          justify-content: space-between;
+          gap: 12px;
+          padding: 0 10px;
+          background: #007acc;
+          color: #fff;
+        }
+
+        .chat-shell {
+          height: auto;
+          min-height: 0;
+          background: #1e1e1e;
+        }
+
+        .app-sidebar {
+          padding: 12px 8px;
+          gap: 7px;
+          border-right-color: #333;
+          background: #252526;
+        }
+
+        .sidebar-brand {
+          padding: 3px 6px 9px;
+          color: #ccc;
+        }
+
+        .sidebar-brand .app-logo {
+          width: 28px;
+          height: 28px;
+          border: 0;
+          border-radius: 5px;
+          box-shadow: none;
+        }
+
+        .sidebar-brand > span {
+          background: none;
+          color: #ddd;
+          font-size: 0.9rem;
+          letter-spacing: 0;
+          -webkit-text-fill-color: currentColor;
+        }
+
+        .new-chat-btn {
+          min-height: 34px;
+          height: auto;
+          border: 1px solid #454545;
+          border-radius: 4px;
+          background: #2d2d2d;
+          box-shadow: none;
+        }
+
+        .tab-buttons { gap: 2px; }
+
+        .tab-btn {
+          min-height: 34px;
+          border: 0;
+          border-radius: 3px;
+          color: #ccc;
+          text-align: left;
+        }
+
+        .tab-btn:hover,
+        .tab-btn.active {
+          background: #37373d;
+          box-shadow: inset 2px 0 #007acc;
+          color: #fff;
+        }
+
+        body.light-mode .tab-btn:hover,
+        body.light-mode .tab-btn.active {
+          background: #e8e8e8;
+          color: #222;
+        }
+
+        .tab-btn .nav-icon { color: #9da2a6; }
+        .sidebar-history-heading { padding-top: 8px; }
+
+        .workspace { background: #1e1e1e; }
+
+        .workspace > .panel {
+          background: #1e1e1e;
+        }
+
+        body::before { display: none; }
+
+        .chat-form {
+          border: 1px solid #3c3c3c;
+          border-radius: 4px;
+          background: #252526;
+          box-shadow: none;
+        }
+
+        .chat-input-row:focus-within {
+          border-color: #007acc;
+          box-shadow: 0 0 0 1px #007acc;
+        }
+
+        .quick-start-btn {
+          border: 1px solid #3c3c3c;
+          border-radius: 4px;
+          background: #252526;
+          box-shadow: none;
+        }
+
+        .quick-start-btn:nth-child(n) { border-top-color: #3c3c3c; }
+        .message.assistant { border: 1px solid #333; border-radius: 4px; background: #252526; }
+        .message.user { border: 1px solid #3c3c3c; border-radius: 4px; background: #264f78; box-shadow: none; }
+        .secondary-btn,
+        .agent-action { border-radius: 3px; background: #333; box-shadow: none; }
+
+        .code-panel {
+          padding: 8px;
+          background: #1e1e1e;
+        }
+
+        .code-toolbar {
+          margin-bottom: 7px;
+          padding: 7px;
+          border: 1px solid #333;
+          border-radius: 3px;
+          background: #252526;
+          box-shadow: none;
+        }
+
+        .code-workspace {
+          gap: 1px;
+          min-height: min(72vh, 760px);
+          grid-template-columns: 38px minmax(160px, 220px) minmax(0, 1fr) minmax(220px, 270px);
+        }
+
+        .code-activity-bar,
+        .code-sidebar,
+        .code-editor-stack,
+        .agent-sidebar,
+        .project-tabs {
+          border-color: #333;
+          border-radius: 0;
+          background: #252526;
+          box-shadow: none;
+        }
+
+        .code-activity-bar { background: #333; }
+        .code-sidebar { min-height: 0; }
+        .project-tabs { min-height: 34px; }
+        .project-tab.active { border-bottom-color: #007acc; background: #1e1e1e; }
+
+        .project-tab-item {
+          display: flex;
+          flex: 0 0 auto;
+          align-items: stretch;
+          max-width: 240px;
+          border-right: 1px solid #333;
+        }
+
+        .project-tab-item .project-tab { max-width: 205px; border-right: 0; }
+
+        .project-tab-close {
+          width: 26px;
+          padding: 0;
+          border: 0;
+          border-bottom: 2px solid transparent;
+          border-radius: 0;
+          background: transparent;
+          color: #999;
+          font-size: 1rem;
+        }
+
+        .project-tab-close:hover { background: #3c3c3c; color: #fff; }
+
+        .code-editor-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-height: 0;
+          padding: 8px;
+        }
+
+        #codeEditor,
+        .monaco-editor-container {
+          flex: 1 1 auto;
+          min-height: 220px;
+          height: clamp(220px, 42vh, 580px);
+          border-color: #333;
+          border-radius: 0;
+          background: #1e1e1e;
+          box-shadow: none;
+        }
+
+        .code-output-panel {
+          flex: 0 0 190px;
+          height: 190px;
+          min-height: 34px;
+          margin-top: 0;
+          resize: vertical;
+          overflow: auto;
+          max-height: 50vh;
+          border-color: #333;
+          border-radius: 0;
+          background: #1e1e1e;
+        }
+
+        .code-output-panel.collapsed { flex: 0 0 34px; height: 34px; }
+        .code-output-panel #codeOutput {
+          height: calc(100% - 34px) !important;
+          min-height: 0;
+          max-height: none;
+          overflow: auto;
+        }
+
+        .code-output-panel.collapsed #codeOutput { display: none; }
+
+        .empty-editor-state {
+          display: flex;
+          flex: 1 1 auto;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          min-height: 220px;
+          color: #9da2a6;
+          text-align: center;
+        }
+
+        .empty-editor-state[hidden] { display: none; }
+        .empty-editor-state strong { color: #ccc; font-size: 1rem; font-weight: 500; }
+        .empty-editor-state span { max-width: 380px; font-size: 0.78rem; line-height: 1.5; }
+        .empty-editor-state > div { display: flex; flex-wrap: wrap; gap: 7px; }
+        .project-tabs > .project-tab-item { border-color: #333; }
+        .project-tabs > .project-tab-item .project-tab { border-radius: 0; }
+
+        .code-workspace.explorer-collapsed {
+          grid-template-columns: 38px minmax(0, 1fr) minmax(220px, 270px);
+        }
+
+        .code-workspace.explorer-collapsed .code-sidebar { display: none; }
+
+        .code-workspace.agent-collapsed {
+          grid-template-columns: 38px minmax(160px, 220px) minmax(0, 1fr);
+        }
+
+        .code-workspace.agent-collapsed .agent-sidebar { display: none; }
+
+        .code-workspace.explorer-collapsed.agent-collapsed {
+          grid-template-columns: 38px minmax(0, 1fr);
+        }
+
+        .code-output-heading {
+          min-height: 33px;
+          padding: 4px 8px;
+          color: #ccc;
+        }
+
+        .code-output-heading-actions {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .code-output-heading .secondary-btn,
+        .agent-review-actions button {
+          min-height: 24px;
+          padding: 3px 8px;
+          border-radius: 3px;
+          background: #333;
+        }
+
+        .agent-sidebar {
+          gap: 7px;
+          padding: 10px;
+          background: #252526;
+        }
+
+        .agent-sidebar-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .agent-sidebar-header h3 {
+          margin: 0;
+          color: #ddd;
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
+
+        .agent-sidebar-header button {
+          min-height: 24px;
+          padding: 3px 7px;
+          border-radius: 3px;
+          background: #333;
+          font-size: 0.68rem;
+        }
+
+        .agent-conversation {
+          display: flex;
+          flex: 1 1 0;
+          flex-direction: column;
+          gap: 8px;
+          min-height: 120px;
+          max-height: 42vh;
+          overflow: auto;
+          padding: 7px;
+          border: 1px solid #333;
+          background: #1e1e1e;
+        }
+
+        .agent-message {
+          padding: 8px;
+          border: 1px solid #333;
+          background: #252526;
+          color: #d4d4d4;
+          font-size: 0.74rem;
+          line-height: 1.45;
+          overflow-wrap: anywhere;
+          white-space: pre-wrap;
+        }
+
+        .agent-message.user { background: #2a2d2e; }
+        .agent-message-role { display: block; margin-bottom: 4px; color: #75beff; font-size: 0.67rem; font-weight: 600; }
+        .agent-message p { margin: 0; color: inherit; }
+        .agent-note { margin: 0; font-size: 0.68rem; }
+        .agent-prompt { flex: 0 0 76px; min-height: 76px; border-radius: 3px; background: #1e1e1e; }
+
+        .agent-review {
+          min-height: 0;
+          border: 1px solid #454545;
+          background: #1e1e1e;
+        }
+
+        .agent-review-heading,
+        .agent-review-file > summary,
+        .agent-review-version-label {
+          color: #ccc;
+          font-size: 0.74rem;
+        }
+
+        .agent-review-summary {
+          margin: 0;
+          padding: 8px;
+          color: #ccc;
+          font-size: 0.76rem;
+          line-height: 1.4;
+        }
+
+        .agent-review-files {
+          max-height: 260px;
+          overflow: auto;
+          border-top: 1px solid #333;
+        }
+
+        .agent-review-file { border-bottom: 1px solid #333; }
+        .agent-review-file > summary { padding: 7px 8px; cursor: pointer; }
+        .agent-review-versions { display: grid; gap: 6px; padding: 0 7px 8px; }
+        .agent-review-version-label { display: block; margin-bottom: 3px; color: #9da2a6; }
+
+        .agent-review-versions pre {
+          max-height: 180px;
+          overflow: auto;
+          margin: 0;
+          padding: 7px;
+          background: #181818;
+          color: #d4d4d4;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          font: 0.7rem/1.45 Consolas, monospace;
+        }
+
+        .agent-review-actions {
+          display: flex;
+          gap: 6px;
+          padding: 7px;
+          border-top: 1px solid #333;
+        }
+
+        .agent-review-actions button { flex: 1; text-align: center; }
+        .agent-review-actions .apply-agent-changes { background: #0e639c; color: #fff; }
+        .agent-review-conflict { padding: 0 8px 8px; color: #f48771; font-size: 0.72rem; }
+
+        .workbench-statusbar .status-language { margin-left: auto; }
+
+        body.light-mode .app-shell,
+        body.light-mode .chat-shell,
+        body.light-mode .workspace,
+        body.light-mode .workspace > .panel { background: #f3f3f3; }
+
+        body.light-mode .workbench-titlebar { background: #ddd; color: #222; }
+        body.light-mode .workbench-statusbar { background: #007acc; color: #fff; }
+        body.light-mode .app-sidebar,
+        body.light-mode .agent-sidebar,
+        body.light-mode .code-sidebar,
+        body.light-mode .code-editor-stack { background: #f3f3f3; }
+        body.light-mode .chat-form,
+        body.light-mode .quick-start-btn { background: #fff; border-color: #ccc; }
+        body.light-mode .message.assistant { background: #fff; color: #222; }
+        body.light-mode .agent-conversation,
+        body.light-mode .agent-prompt { background: #fff; color: #222; }
+
+        @media (max-width: 1050px) {
+          .code-workspace { grid-template-columns: 36px minmax(150px, 190px) minmax(0, 1fr); }
+        }
+
+        @media (max-width: 850px) {
+          .app-shell { grid-template-rows: 32px minmax(0, 1fr) 20px; }
+          .workbench-titlebar-status { display: none; }
+        }
+
+        @media (max-width: 700px) {
+          .code-workspace { grid-template-columns: 34px minmax(0, 1fr); }
+          .code-sidebar,
+          .agent-sidebar { grid-column: 2; }
+          .code-sidebar { max-height: 220px; }
+          .agent-sidebar { max-height: 340px; overflow: auto; }
+          #codeEditor,
+          .monaco-editor-container { height: 38vh; min-height: 180px; }
+          .workbench-statusbar .status-secondary { display: none; }
+        }
+
       .export-print-view {
         display: none;
       }
@@ -3180,6 +3642,12 @@
         <h2>Conversation History and Chat Summaries</h2>
         <h2>Workspace Settings and Customization</h2>
       </div>
+
+      <header class="workbench-titlebar" aria-label="Workspace title bar">
+        <span class="workbench-brand">Taraksh GPT</span>
+        <span id="workbenchActiveView" class="workbench-active-view">Chat</span>
+        <span class="workbench-titlebar-status">Browser workspace · review changes before applying</span>
+      </header>
 
       <main class="chat-shell">
         <aside id="appSidebar" class="app-sidebar" aria-label="Main navigation">
@@ -3297,6 +3765,8 @@
             <input id="codeFileInput" type="file" multiple accept="text/*,.js,.mjs,.cjs,.jsx,.ts,.tsx,.py,.html,.htm,.css,.scss,.json,.md,.mdx,.xml,.yaml,.yml,.sql,.java,.c,.h,.cpp,.cc,.hpp,.cs,.go,.rs,.php,.rb,.sh,.bash,.ps1,.toml,.ini,.dockerfile,.swift,.kt,.kts,.lua,.r,.dart,.ex,.exs,.proto,.graphql,.gql,.tf,.hcl,.swiftmodule,.vue,.svelte" hidden />
             <button id="openCodeFolderButton" class="secondary-btn" type="button">Open folder</button>
             <input id="codeFolderInput" type="file" webkitdirectory multiple hidden />
+            <button id="toggleExplorerPanelButton" class="secondary-btn" type="button" aria-expanded="true" aria-controls="codeSidebar" title="Collapse Explorer">Explorer</button>
+            <button id="toggleAgentPanelButton" class="secondary-btn" type="button" aria-expanded="true" aria-controls="agentSidebar" title="Collapse Agent">Agent</button>
             <button id="downloadProjectButton" class="secondary-btn" type="button">Download project ZIP</button>
             <label class="label-text" for="codeLanguage">Language</label>
             <select id="codeLanguage">
@@ -3346,11 +3816,11 @@
               <button class="code-activity-button active" type="button" data-code-view="explorer" aria-label="Explorer" aria-pressed="true" title="Explorer">EX</button>
               <button class="code-activity-button" type="button" data-code-view="extensions" aria-label="Extensions" aria-pressed="false" title="Extensions">EXT</button>
             </nav>
-            <aside class="code-sidebar" aria-label="Project explorer and extensions">
+            <aside id="codeSidebar" class="code-sidebar" aria-label="Project explorer and extensions">
               <section id="projectExplorerView" class="code-sidebar-view">
                 <div class="code-sidebar-heading">EXPLORER</div>
                 <div class="project-file-actions">
-                  <input id="projectFilePathInput" type="text" placeholder="src/main.js" aria-label="Project file path" maxlength="240" />
+                  <input id="projectFilePathInput" type="text" placeholder="New file: src/main.js" aria-label="New file path or selected file path" maxlength="240" />
                   <button id="addProjectFileButton" class="secondary-btn" type="button">New file</button>
                   <button id="renameProjectFileButton" class="secondary-btn" type="button">Rename</button>
                   <button id="deleteProjectFileButton" class="secondary-btn" type="button">Delete</button>
@@ -3371,24 +3841,54 @@
             <div class="code-main">
               <div id="projectTabs" class="project-tabs" role="tablist" aria-label="Open project files"></div>
               <div class="code-editor-stack">
+                <div id="emptyEditorState" class="empty-editor-state">
+                  <strong>No file open</strong>
+                  <span>Open a file or folder, then choose a file from Explorer to start editing.</span>
+                  <div>
+                    <button class="secondary-btn" type="button" data-open-code-files>Open files</button>
+                    <button class="secondary-btn" type="button" data-open-code-folder>Open folder</button>
+                  </div>
+                </div>
                 <div id="monacoEditorContainer" class="monaco-editor-container" aria-label="Monaco code editor" hidden></div>
-                <textarea id="codeEditor" spellcheck="false" aria-label="Code editor">print("Hello from Python")</textarea>
+                <textarea id="codeEditor" spellcheck="false" aria-label="Code editor" placeholder="Open a file from Explorer to start editing." hidden></textarea>
                 <section class="code-output-panel" aria-label="Code output">
                   <div class="code-output-heading">
                     <span>OUTPUT</span>
-                    <button id="clearOutputButton" class="secondary-btn" type="button">Clear output</button>
+                    <div class="code-output-heading-actions">
+                      <button id="toggleCodeOutputButton" class="secondary-btn" type="button" aria-expanded="true" aria-controls="codeOutput" title="Collapse terminal">Collapse</button>
+                      <button id="clearOutputButton" class="secondary-btn" type="button">Clear</button>
+                    </div>
                   </div>
                   <pre id="codeOutput" aria-live="polite">Output will appear here.</pre>
                 </section>
               </div>
             </div>
-            <aside class="agent-sidebar" aria-label="Code agent">
-              <h3>Code Agent</h3>
+            <aside id="agentSidebar" class="agent-sidebar" aria-label="Code agent">
+              <div class="agent-sidebar-header">
+                <h3>Agent Chat</h3>
+                <button id="clearAgentChatButton" class="secondary-btn" type="button" aria-label="Clear agent conversation">Clear</button>
+              </div>
               <div class="agent-status">Ready</div>
-              <p class="agent-note">Single-file requests send the active file; Build / edit sends the project files and prompt to Groq.</p>
+              <div id="agentConversation" class="agent-conversation" role="log" aria-live="polite" aria-label="Agent conversation">
+                <div class="agent-message assistant">
+                  <span class="agent-message-role">Agent</span>
+                  <p>Ask about the active file or request a project change. I’ll show proposed edits for review before applying them.</p>
+                </div>
+              </div>
+              <p class="agent-note">Selected file or project context is sent to Groq. Apply updates changes in this browser workspace; download the project ZIP to save them to disk.</p>
               <textarea id="agentPrompt" class="agent-prompt" placeholder="Describe what to build or change..." aria-label="Custom code agent prompt"></textarea>
               <button id="askAgentButton" class="agent-action" type="button">Ask about active file</button>
               <button id="buildProjectButton" class="agent-action" type="button">Build / edit project</button>
+              <section id="agentReview" class="agent-review" aria-label="Agent change review" hidden>
+                <h4 class="agent-review-heading">Proposed changes</h4>
+                <p id="agentReviewSummary" class="agent-review-summary"></p>
+                <div id="agentReviewFiles" class="agent-review-files"></div>
+                <p id="agentReviewConflict" class="agent-review-conflict" role="alert" hidden></p>
+                <div class="agent-review-actions">
+                  <button id="applyAgentChangesButton" class="apply-agent-changes" type="button">Apply to workspace</button>
+                  <button id="discardAgentChangesButton" type="button">Discard</button>
+                </div>
+              </section>
             </aside>
           </div>
         </section>
@@ -3517,6 +4017,12 @@
         </div>
       </main>
 
+      <footer class="workbench-statusbar" aria-label="Workspace status">
+        <span id="workbenchStatus">Ready</span>
+        <span class="status-secondary">Taraksh GPT · Browser workspace</span>
+        <span id="workbenchLanguage" class="status-language">Python</span>
+      </footer>
+
       <div id="signInModal" class="auth-backdrop" hidden>
         <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
           <button id="closeSignInButton" class="auth-close" type="button" aria-label="Close sign-in">×</button>
@@ -3615,6 +4121,26 @@
         calculator: document.getElementById('calculatorPanel'),
         settings: document.getElementById('settingsPanel')
       };
+      const workbenchActiveView = document.getElementById('workbenchActiveView');
+      const workbenchStatus = document.getElementById('workbenchStatus');
+      const workbenchLanguage = document.getElementById('workbenchLanguage');
+
+      function setActiveWorkspaceTab(selectedTab) {
+        const selectedButton = Array.from(tabButtons).find((button) => button.dataset.tab === selectedTab);
+        if (!selectedButton) return;
+        tabButtons.forEach((tab) => {
+          const active = tab === selectedButton;
+          tab.classList.toggle('active', active);
+          if (active) tab.setAttribute('aria-current', 'page');
+          else tab.removeAttribute('aria-current');
+        });
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle('active', key === selectedTab);
+        });
+        if (workbenchActiveView) workbenchActiveView.textContent = selectedButton.querySelector('.nav-label')?.textContent.trim() || selectedTab;
+        if (workbenchStatus) workbenchStatus.textContent = selectedTab === 'code' ? 'Code workspace ready' : 'Ready';
+        if (selectedTab === 'code' && activeCodeFileName) void ensureMonacoEditor();
+      }
 
       function setSidebarCollapsed(collapsed) {
         if (!chatShell || !sidebarToggleButton) return;
@@ -3655,6 +4181,8 @@
       const codeEditor = document.getElementById('codeEditor');
       const monacoEditorContainer = document.getElementById('monacoEditorContainer');
       const codeOutput = document.getElementById('codeOutput');
+      const codeOutputPanel = document.querySelector('.code-output-panel');
+      const toggleCodeOutputButton = document.getElementById('toggleCodeOutputButton');
       const runCodeButton = document.getElementById('runCodeButton');
       const checkCodeButton = document.getElementById('checkCodeButton');
       const fixCodeButton = document.getElementById('fixCodeButton');
@@ -3669,6 +4197,8 @@
       const agentActionButtons = document.querySelectorAll('.agent-action');
       const agentStatus = document.querySelector('.agent-status');
       const agentPrompt = document.getElementById('agentPrompt');
+      const agentConversation = document.getElementById('agentConversation');
+      const clearAgentChatButton = document.getElementById('clearAgentChatButton');
       const askAgentButton = document.getElementById('askAgentButton');
       const buildProjectButton = document.getElementById('buildProjectButton');
       const projectNameInput = document.getElementById('projectNameInput');
@@ -3681,6 +4211,12 @@
       const extensionSearchInput = document.getElementById('extensionSearchInput');
       const extensionResults = document.getElementById('extensionResults');
       const clearOutputButton = document.getElementById('clearOutputButton');
+      const agentReview = document.getElementById('agentReview');
+      const agentReviewSummary = document.getElementById('agentReviewSummary');
+      const agentReviewFiles = document.getElementById('agentReviewFiles');
+      const agentReviewConflict = document.getElementById('agentReviewConflict');
+      const applyAgentChangesButton = document.getElementById('applyAgentChangesButton');
+      const discardAgentChangesButton = document.getElementById('discardAgentChangesButton');
       const MONACO_VERSION = '0.58.0';
       const MONACO_ASSET_BASE = `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min`;
       const MONACO_VS_BASE = `${MONACO_ASSET_BASE}/vs`;
@@ -3689,56 +4225,21 @@
       const MAX_PROJECT_TOTAL_SIZE = 25 * 1024 * 1024;
       const MAX_AGENT_PROJECT_SIZE = 100000;
       const JSZIP_VERSION = '3.10.1';
-      const projectFiles = new Map([['main.py', 'print("Hello from Python")']]);
-      let openProjectPaths = ['main.py'];
+      const projectFiles = new Map();
+      let pendingAgentChanges = null;
+      const agentConversationHistory = [];
+      let openProjectPaths = [];
       let monacoEditor = null;
       let monacoLoadingPromise = null;
       let jsZipLoadingPromise = null;
       let codeEditorLanguage = codeLanguage?.value || 'python';
-      let activeCodeFileName = 'main.py';
+      let activeCodeFileName = '';
       const calculatorDisplay = document.getElementById('calculatorDisplay');
       const calcButtons = document.querySelectorAll('.calc-btn');
-      const codeExamples = {
-        html: `<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>HTML Example</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background: #f8fafc;
-        color: #0f172a;
-        padding: 32px;
-      }
-      .card {
-        max-width: 360px;
-        background: white;
-        border-radius: 12px;
-        padding: 20px;
-        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
-      }
-      button {
-        background: #2563eb;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 16px;
-        cursor: pointer;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <h2>Hello from HTML</h2>
-      <p>This is an example HTML page.</p>
-      <button onclick="alert('Hello from HTML!')">Click me</button>
-    </div>
-  </body>
-</html>`,
-        python: 'print("Hello from Python")',
-        javascript: 'const name = "world";\nconsole.log(`Hello, ${name}!`);'
-      };
+      const emptyEditorState = document.getElementById('emptyEditorState');
+      const codeWorkspace = document.querySelector('.code-workspace');
+      const toggleExplorerPanelButton = document.getElementById('toggleExplorerPanelButton');
+      const toggleAgentPanelButton = document.getElementById('toggleAgentPanelButton');
 
       function getCodeEditorValue() {
         return monacoEditor ? monacoEditor.getValue() : codeEditor.value;
@@ -3765,6 +4266,9 @@
         const model = monacoEditor?.getModel();
         if (model && window.monaco?.editor) {
           window.monaco.editor.setModelLanguage(model, language);
+        }
+        if (workbenchLanguage) {
+          workbenchLanguage.textContent = codeLanguage?.selectedOptions?.[0]?.textContent.trim() || language;
         }
       }
 
@@ -3875,6 +4379,8 @@
       function renderProjectTabs() {
         projectTabs.textContent = '';
         openProjectPaths.filter((path) => projectFiles.has(path)).forEach((path) => {
+          const tabItem = document.createElement('div');
+          tabItem.className = 'project-tab-item';
           const tab = document.createElement('button');
           tab.type = 'button';
           tab.className = `project-tab${path === activeCodeFileName ? ' active' : ''}`;
@@ -3883,7 +4389,18 @@
           tab.title = path;
           tab.textContent = path;
           tab.addEventListener('click', () => selectProjectFile(path));
-          projectTabs.appendChild(tab);
+          const closeButton = document.createElement('button');
+          closeButton.type = 'button';
+          closeButton.className = 'project-tab-close';
+          closeButton.textContent = '×';
+          closeButton.setAttribute('aria-label', `Close ${path}`);
+          closeButton.title = `Close ${path}`;
+          closeButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            closeProjectTab(path);
+          });
+          tabItem.append(tab, closeButton);
+          projectTabs.appendChild(tabItem);
         });
       }
 
@@ -3925,26 +4442,9 @@
       }
 
       function saveActiveProjectFile() {
+        if (!activeCodeFileName || !projectFiles.has(activeCodeFileName)) return;
         const content = getCodeEditorValue();
-        if (activeCodeFileName && projectFiles.has(activeCodeFileName)) {
-          projectFiles.set(activeCodeFileName, content);
-          return;
-        }
-        if (!content.trim()) return;
-
-        const stem = `untitled.${getFileExtensionForLanguage(codeLanguage.value)}`;
-        let path = stem;
-        let suffix = 2;
-        while (projectFiles.has(path)) {
-          path = `untitled-${suffix}.${getFileExtensionForLanguage(codeLanguage.value)}`;
-          suffix += 1;
-        }
-        projectFiles.set(path, content);
-        activeCodeFileName = path;
-        openProjectPaths.push(path);
-        projectFilePathInput.value = path;
-        renderProjectFiles();
-        renderProjectTabs();
+        projectFiles.set(activeCodeFileName, content);
       }
 
       function selectProjectFile(path) {
@@ -3953,6 +4453,7 @@
         if (!openProjectPaths.includes(path)) openProjectPaths.push(path);
         activeCodeFileName = path;
         setCodeEditorValue(projectFiles.get(path));
+        updateCodeEditorVisibility();
         const language = getEditorLanguageForFile(path);
         codeLanguage.value = Array.from(codeLanguage.options).some((option) => option.value === language)
           ? language
@@ -3966,16 +4467,41 @@
         codeFileStatus.textContent = `${path} · ${codeLanguage.options[codeLanguage.selectedIndex].textContent}`;
         renderProjectFiles();
         renderProjectTabs();
+        void ensureMonacoEditor();
       }
 
       function createProjectFile(path, content = '') {
         const safePath = normalizeProjectPath(path);
         if (projectFiles.has(safePath)) throw new Error(`${safePath} already exists.`);
         if (projectFiles.size >= MAX_PROJECT_FILE_COUNT) throw new Error(`Projects are limited to ${MAX_PROJECT_FILE_COUNT} files.`);
-        const initialContent = activeCodeFileName ? content : getCodeEditorValue();
-        projectFiles.set(safePath, initialContent);
-        if (!activeCodeFileName) activeCodeFileName = safePath;
-        selectProjectFile(safePath);
+        saveActiveProjectFile();
+        projectFiles.set(safePath, content);
+        renderProjectFiles();
+        projectFilePathInput.value = '';
+        codeFileStatus.textContent = `Created ${safePath}. Select it in Explorer when you are ready to open it.`;
+        return safePath;
+      }
+
+      function closeProjectTab(path) {
+        if (!openProjectPaths.includes(path)) return;
+        const wasActive = activeCodeFileName === path;
+        if (wasActive) saveActiveProjectFile();
+        openProjectPaths = openProjectPaths.filter((openPath) => openPath !== path);
+        if (wasActive) {
+          activeCodeFileName = '';
+          setCodeEditorValue('');
+          const nextPath = openProjectPaths[openProjectPaths.length - 1];
+          if (nextPath) {
+            selectProjectFile(nextPath);
+          } else {
+            projectFilePathInput.value = '';
+            updateCodeEditorVisibility();
+            updateCodeRunAvailability();
+            codeFileStatus.textContent = 'No file open. Select a file in Explorer or create/open a file.';
+          }
+        } else {
+          renderProjectTabs();
+        }
       }
 
       function renameSelectedProjectFile() {
@@ -4000,6 +4526,7 @@
         codeLanguage.value = 'plaintext';
         setCodeEditorLanguage('plaintext');
         setCodeEditorValue('');
+        updateCodeEditorVisibility();
         updateCodeRunAvailability();
         renderProjectFiles();
         renderProjectTabs();
@@ -4007,7 +4534,7 @@
         codeOutput.classList.remove('html-preview');
         codeOutput.textContent = 'Output will appear here.';
         resizeCodeOutput();
-        codeFileStatus.textContent = 'Empty project. Create a file or ask the agent to build one.';
+        codeFileStatus.textContent = 'Empty project. Open files or create a file, then select it in Explorer.';
       }
 
       function getProjectFilesForAgent() {
@@ -4016,11 +4543,51 @@
       }
 
       function updateCodeRunAvailability() {
-        const canRun = ['html', 'javascript', 'python'].includes(codeLanguage.value);
+        const hasActiveFile = Boolean(activeCodeFileName && projectFiles.has(activeCodeFileName));
+        const canRun = hasActiveFile && ['html', 'javascript', 'python'].includes(codeLanguage.value);
         runCodeButton.disabled = !canRun;
+        if (checkCodeButton) checkCodeButton.disabled = !hasActiveFile;
+        if (fixCodeButton) fixCodeButton.disabled = !hasActiveFile;
+        if (clearCodeButton) clearCodeButton.disabled = !hasActiveFile;
+        if (downloadCodeFileButton) downloadCodeFileButton.disabled = !hasActiveFile;
+        const renameButton = document.getElementById('renameProjectFileButton');
+        const deleteButton = document.getElementById('deleteProjectFileButton');
+        if (renameButton) renameButton.disabled = !hasActiveFile;
+        if (deleteButton) deleteButton.disabled = !hasActiveFile;
+        if (askAgentButton) askAgentButton.disabled = !hasActiveFile || Boolean(pendingAgentChanges);
         runCodeButton.title = canRun
           ? 'Run the current code'
-          : 'In-browser execution supports HTML, JavaScript, and Python; other languages can be edited and agent-assisted.';
+          : hasActiveFile
+            ? 'In-browser execution supports HTML, JavaScript, and Python; other languages can be edited and agent-assisted.'
+            : 'Open a file from Explorer before running code.';
+      }
+
+      function updateCodeEditorVisibility() {
+        const hasActiveFile = Boolean(activeCodeFileName && projectFiles.has(activeCodeFileName));
+        if (emptyEditorState) emptyEditorState.hidden = hasActiveFile;
+        if (codeEditor) {
+          codeEditor.disabled = !hasActiveFile;
+          codeEditor.hidden = !hasActiveFile || Boolean(monacoEditor);
+        }
+        if (monacoEditorContainer) monacoEditorContainer.hidden = !hasActiveFile || !monacoEditor;
+        if (monacoEditor) {
+          monacoEditor.updateOptions({ readOnly: !hasActiveFile });
+          if (hasActiveFile) monacoEditor.layout();
+        }
+      }
+
+      function setExplorerPanelCollapsed(collapsed) {
+        codeWorkspace.classList.toggle('explorer-collapsed', collapsed);
+        toggleExplorerPanelButton.setAttribute('aria-expanded', String(!collapsed));
+        toggleExplorerPanelButton.textContent = collapsed ? 'Show Explorer' : 'Explorer';
+        toggleExplorerPanelButton.title = collapsed ? 'Expand Explorer' : 'Collapse Explorer';
+      }
+
+      function setAgentPanelCollapsed(collapsed) {
+        codeWorkspace.classList.toggle('agent-collapsed', collapsed);
+        toggleAgentPanelButton.setAttribute('aria-expanded', String(!collapsed));
+        toggleAgentPanelButton.textContent = collapsed ? 'Show Agent' : 'Agent';
+        toggleAgentPanelButton.title = collapsed ? 'Expand Agent' : 'Collapse Agent';
       }
 
       function ensureMonacoEditor() {
@@ -4058,6 +4625,7 @@
                   wordWrap: 'on',
                   tabSize: 2,
                   fontSize: 14,
+                readOnly: !activeCodeFileName,
                   ariaLabel: 'Code editor'
                 });
                 monacoEditor.onDidChangeModelContent(() => {
@@ -4070,8 +4638,8 @@
                     if (!runCodeButton.disabled) runCodeButton.click();
                   }
                 );
-                codeEditor.hidden = true;
-                if (codeFileStatus) codeFileStatus.textContent = 'Monaco Editor ready.';
+                updateCodeEditorVisibility();
+                if (codeFileStatus && activeCodeFileName) codeFileStatus.textContent = 'Monaco Editor ready.';
                 resolve(monacoEditor);
               } catch (error) {
                 reject(error);
@@ -4094,7 +4662,7 @@
         }).catch((error) => {
           monacoLoadingPromise = null;
           monacoEditorContainer.hidden = true;
-          codeEditor.hidden = false;
+          updateCodeEditorVisibility();
           console.error('Could not load Monaco Editor.', error);
           if (codeFileStatus) {
             codeFileStatus.textContent = `Monaco could not load; using the basic editor. ${error.message || error}`;
@@ -4386,19 +4954,32 @@
 
       function setClerkAccount(user) {
         const userId = user?.id || null;
-        if (userId === activeClerkUserId) return;
+        const previousUser = accountSession?.user;
         activeClerkUserId = userId;
         accountSession = user ? {
           user: {
             id: user.id,
-            email: user.primaryEmailAddress?.emailAddress || '',
+            email: user.primaryEmailAddress?.emailAddress ||
+              user.emailAddresses?.find((address) => address.verification?.status === 'verified')?.emailAddress ||
+              user.emailAddresses?.[0]?.emailAddress ||
+              '',
             name: user.fullName || user.username || '',
             picture: user.imageUrl || ''
           }
         } : null;
         updateAccountUi();
         if (accountSession) {
-          initializeAccount();
+          if (previousUser?.id !== accountSession.user.id) {
+            initializeAccount();
+          } else if (
+            previousUser.email !== accountSession.user.email ||
+            previousUser.name !== accountSession.user.name
+          ) {
+            saveAccountProfile(accountSession.user).catch((error) => {
+              console.error('Could not update the Clerk account profile.', error);
+              if (accountStatus) accountStatus.textContent = `Account profile could not be saved: ${error.message}`;
+            });
+          }
         } else {
           savedChats = readGuestChats();
           renderConversationList();
@@ -4518,7 +5099,14 @@
           updateAccountUi();
           return;
         }
+        let profileError = null;
         try {
+          try {
+            await saveAccountProfile(accountSession.user);
+          } catch (error) {
+            console.error('Could not register the Clerk account profile.', error);
+            profileError = error;
+          }
           const guestChats = readGuestChats();
           try {
             for (const chat of guestChats) {
@@ -4534,12 +5122,22 @@
           }
           savedChats = await loadAccountChats();
           updateAccountUi();
+          if (profileError && accountStatus) {
+            accountStatus.textContent = `Account profile could not be saved: ${profileError.message}`;
+          }
           renderConversationList();
         } catch (error) {
           console.error('Could not load account chat history.', error);
           updateAccountUi();
           if (accountStatus) accountStatus.textContent = `Clerk account · history unavailable: ${error.message}`;
         }
+      }
+
+      async function saveAccountProfile(user) {
+        await accountRequest('/api/account', {
+          method: 'PUT',
+          body: JSON.stringify({ email: user.email, name: user.name })
+        });
       }
 
       async function getGroqReply(message, imageDataUrl = '', requestOptions = {}) {
@@ -5067,8 +5665,7 @@
         isRestoringConversation = false;
         if (!messageLog.length) showWelcomeMessage();
         renderHistory();
-        tabButtons.forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === 'chat'));
-        Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle('active', key === 'chat'));
+        setActiveWorkspaceTab('chat');
 
         if (replyModeToggle?.checked && chat.title === getFallbackChatTitle(chat.messages)) {
           const firstUserIndex = chat.messages.findIndex((entry) => entry.role === 'user');
@@ -5322,8 +5919,53 @@
       }
 
       function resizeCodeOutput() {
+        codeOutputPanel?.classList.remove('collapsed');
+        if (codeOutput) codeOutput.hidden = false;
+        if (toggleCodeOutputButton) {
+          toggleCodeOutputButton.textContent = 'Collapse';
+          toggleCodeOutputButton.setAttribute('aria-expanded', 'true');
+        }
         codeOutput.style.height = 'auto';
         codeOutput.style.height = `${Math.max(120, codeOutput.scrollHeight)}px`;
+      }
+
+      function getAgentConversationContext() {
+        return agentConversationHistory.slice(-6)
+          .map(({ role, content }) => `${role === 'user' ? 'User' : 'Agent'}: ${content.slice(0, 2000)}`)
+          .join('\n');
+      }
+
+      function addAgentConversationMessage(role, content) {
+        const message = { role, content: String(content).slice(0, 6000) };
+        agentConversationHistory.push(message);
+        if (agentConversationHistory.length > 20) agentConversationHistory.shift();
+
+        const item = document.createElement('div');
+        item.className = `agent-message ${role}`;
+        const label = document.createElement('span');
+        label.className = 'agent-message-role';
+        label.textContent = role === 'user' ? 'You' : 'Agent';
+        const text = document.createElement('p');
+        text.textContent = message.content;
+        item.append(label, text);
+        agentConversation.appendChild(item);
+        agentConversation.scrollTop = agentConversation.scrollHeight;
+      }
+
+      function clearAgentConversation() {
+        agentConversationHistory.length = 0;
+        agentConversation.textContent = '';
+        addAgentConversationMessage('assistant', 'Ask about the active file or request a project change. Proposed edits require your review before they are applied.');
+        agentPrompt.focus();
+      }
+
+      function toggleCodeOutputPanel() {
+        const collapsed = !codeOutputPanel.classList.contains('collapsed');
+        codeOutputPanel.classList.toggle('collapsed', collapsed);
+        codeOutput.hidden = collapsed;
+        toggleCodeOutputButton.setAttribute('aria-expanded', String(!collapsed));
+        toggleCodeOutputButton.textContent = collapsed ? 'Expand' : 'Collapse';
+        toggleCodeOutputButton.title = collapsed ? 'Expand terminal' : 'Collapse terminal';
       }
 
       function runJavaScript(code) {
@@ -5419,13 +6061,20 @@
       }
 
       async function runCodeAgent(task, customInstruction = '') {
-        const code = getCodeEditorValue().trim();
-        const language = getCodeEditorLanguage();
-        if (!code) {
-          codeOutput.textContent = 'Enter some code for the agent to use.';
+        if (pendingAgentChanges) {
+          codeOutput.textContent = 'Apply or discard the pending agent review before starting another request.';
           resizeCodeOutput();
           return;
         }
+        if (!activeCodeFileName || !projectFiles.has(activeCodeFileName)) {
+          codeOutput.textContent = 'Open a file from Explorer before asking the agent about an active file.';
+          resizeCodeOutput();
+          return;
+        }
+        const code = getCodeEditorValue();
+        const language = getCodeEditorLanguage();
+        saveActiveProjectFile();
+        const targetPath = activeCodeFileName;
 
         const instructions = {
           review: 'Review this code for errors. Identify the exact line or section causing each issue and provide corrected code only when needed.',
@@ -5434,6 +6083,8 @@
         };
         const instruction = customInstruction.trim() || instructions[task];
         const taskLabel = customInstruction.trim() ? 'Custom task' : task.charAt(0).toUpperCase() + task.slice(1);
+        const conversationContext = getAgentConversationContext();
+        addAgentConversationMessage('user', instruction);
         agentActionButtons.forEach((button) => { button.disabled = true; });
         if (agentStatus) agentStatus.textContent = 'Working…';
         codeOutput.classList.remove('html-preview');
@@ -5444,31 +6095,39 @@
           const response = await getGroqReply([
             `You are a code agent working with ${language} code.`,
             instruction,
-            'If asked to write, create, generate, implement, or build code, return the complete code in one fenced code block with the language tag. Otherwise, answer normally without wrapping the whole response in a code block.',
+            'If asked to change code, return the complete updated file in one fenced code block with the language tag. Otherwise, answer normally without wrapping the whole response in a code block.',
             'Be concise and do not invent problems.',
+            conversationContext ? `Recent Agent conversation:\n${conversationContext}` : '',
             '',
             code
           ].join('\n'), '', { includeRecentConversation: false, enableBrowserSearch: false, cleanResponse: false });
           if (!response) throw new Error('The hosted Groq proxy is not configured.');
           const codeBlock = response.match(/```(?:[a-zA-Z0-9+#.-]+)?\s*\n([\s\S]*?)```/);
-          const asksForCode = /\b(?:write|create|generate|implement|build|develop)\b[\s\S]{0,40}\b(?:code|script|function|program|app)\b/i.test(instruction);
+          const asksForCode = /\b(?:write|create|generate|implement|build|develop|fix|change|update|refactor|modify|rewrite|add|remove|replace)\b/i.test(instruction);
           if (asksForCode && codeBlock) {
-            setCodeEditorValue(codeBlock[1].trim());
-            codeOutput.textContent = `Code Agent · ${taskLabel}: Code written to the editor.`;
-            focusCodeEditor();
+            stageAgentChanges(`Code Agent · ${taskLabel}: Review this proposed update before applying it.`, [{
+              path: targetPath,
+              original: code,
+              content: codeBlock[1].trim()
+            }]);
+            addAgentConversationMessage('assistant', `Proposed update for ${targetPath} is ready. Review the before/proposed content below before applying.`);
+            codeOutput.textContent = `Code Agent · ${taskLabel}: Proposed changes are ready for review.`;
           } else {
-            codeOutput.textContent = `Code Agent · ${taskLabel}:\n${cleanAssistantText(response)}`;
+            const answer = cleanAssistantText(response);
+            addAgentConversationMessage('assistant', answer);
+            codeOutput.textContent = `Code Agent · ${taskLabel}:\n${answer}`;
           }
         } catch (error) {
+          addAgentConversationMessage('assistant', `Could not complete the request: ${error.message || error}`);
           codeOutput.textContent = `Code Agent could not complete the task.\n${error.message || error}`;
         } finally {
-          agentActionButtons.forEach((button) => { button.disabled = false; });
-          if (agentStatus) agentStatus.textContent = 'Ready';
+          agentActionButtons.forEach((button) => { button.disabled = Boolean(pendingAgentChanges); });
+          if (agentStatus) agentStatus.textContent = pendingAgentChanges ? 'Review pending' : 'Ready';
           resizeCodeOutput();
         }
       }
 
-      function parseProjectAgentResponse(response) {
+      function parseProjectAgentResponse(response, baseFiles) {
         const fencedJson = response.match(/```json\s*([\s\S]*?)```/i);
         const source = (fencedJson ? fencedJson[1] : response).trim();
         let result;
@@ -5499,12 +6158,12 @@
           return { path, content: file.content };
         });
 
-        const resultingPaths = new Set([...projectFiles.keys(), ...seenPaths]);
+        const resultingPaths = new Set([...baseFiles.keys(), ...seenPaths]);
         if (resultingPaths.size > MAX_PROJECT_FILE_COUNT) {
           throw new Error(`Projects are limited to ${MAX_PROJECT_FILE_COUNT} files.`);
         }
         const changedPaths = new Set(updates.map((file) => file.path));
-        const totalSize = Array.from(projectFiles.entries()).reduce((size, [path, content]) => {
+        const totalSize = Array.from(baseFiles.entries()).reduce((size, [path, content]) => {
           return size + (changedPaths.has(path) ? 0 : new Blob([content]).size);
         }, 0) + updates.reduce((size, file) => size + new Blob([file.content]).size, 0);
         if (totalSize > MAX_PROJECT_TOTAL_SIZE) {
@@ -5518,6 +6177,11 @@
       }
 
       async function runProjectAgent() {
+        if (pendingAgentChanges) {
+          codeOutput.textContent = 'Apply or discard the pending agent review before starting another request.';
+          resizeCodeOutput();
+          return;
+        }
         const instruction = agentPrompt.value.trim();
         if (!instruction) {
           agentPrompt.focus();
@@ -5525,6 +6189,7 @@
         }
 
         const currentFiles = getProjectFilesForAgent();
+        const baseFiles = new Map(currentFiles.map((file) => [file.path, file.content]));
         const contextSize = currentFiles.reduce((size, file) => size + file.path.length + file.content.length, 0);
         if (contextSize > MAX_AGENT_PROJECT_SIZE) {
           codeOutput.textContent = 'The project is too large to send to the agent. Keep the project under 100,000 characters or remove files first.';
@@ -5532,6 +6197,8 @@
           return;
         }
 
+        const conversationContext = getAgentConversationContext();
+        addAgentConversationMessage('user', instruction);
         agentActionButtons.forEach((button) => { button.disabled = true; });
         if (agentStatus) agentStatus.textContent = 'Building…';
         codeOutput.classList.remove('html-preview');
@@ -5545,6 +6212,7 @@
             'Return only the files to create or update. Existing files not listed must remain unchanged; never delete files.',
             'Use relative paths only, no ".." segments, no binaries, no secrets, and no Markdown fences.',
             'Do not claim to have run or tested code. The user must explicitly run code in the workspace.',
+            conversationContext ? `Recent Agent conversation:\n${conversationContext}` : '',
             `User request:\n${instruction}`,
             `Current project files:\n${JSON.stringify(currentFiles)}`
           ].join('\n\n'), '', {
@@ -5557,24 +6225,112 @@
           });
           if (!response) throw new Error('The hosted Groq proxy returned an empty response.');
 
-          const result = parseProjectAgentResponse(response);
-          saveActiveProjectFile();
-          activeCodeFileName = '';
-          result.files.forEach(({ path, content }) => {
-            projectFiles.set(path, content);
-            if (!openProjectPaths.includes(path)) openProjectPaths.push(path);
-          });
-          renderProjectFiles();
-          selectProjectFile(result.files[0].path);
-          codeOutput.textContent = `Project Agent · ${result.summary}\nUpdated files:\n${result.files.map((file) => `- ${file.path}`).join('\n')}`;
+          const result = parseProjectAgentResponse(response, baseFiles);
+          stageAgentChanges(`Project Agent · ${result.summary}`, result.files.map(({ path, content }) => ({
+            path,
+            original: baseFiles.has(path) ? baseFiles.get(path) : null,
+            content
+          })));
+          addAgentConversationMessage('assistant', `${result.summary} Review the proposed file contents below before applying them.`);
+          codeOutput.textContent = `Project Agent · ${result.summary}\nReview the proposed files, then apply or discard them.`;
         } catch (error) {
           console.error('Project Agent failed.', error);
+          addAgentConversationMessage('assistant', `Could not complete the project request: ${error.message || error}`);
           codeOutput.textContent = `Project Agent could not update the project.\n${error.message || error}`;
         } finally {
-          agentActionButtons.forEach((button) => { button.disabled = false; });
-          if (agentStatus) agentStatus.textContent = 'Ready';
+          agentActionButtons.forEach((button) => { button.disabled = Boolean(pendingAgentChanges); });
+          if (agentStatus) agentStatus.textContent = pendingAgentChanges ? 'Review pending' : 'Ready';
           resizeCodeOutput();
         }
+      }
+
+      function stageAgentChanges(summary, changes) {
+        const effectiveChanges = changes.filter((change) => change.original !== change.content);
+        if (!effectiveChanges.length) {
+          pendingAgentChanges = null;
+          agentReview.hidden = true;
+          codeOutput.textContent = 'The agent did not propose any file changes.';
+          return;
+        }
+
+        pendingAgentChanges = effectiveChanges;
+        agentReviewSummary.textContent = summary;
+        agentReviewFiles.textContent = '';
+        effectiveChanges.forEach((change) => {
+          const details = document.createElement('details');
+          details.className = 'agent-review-file';
+          details.open = effectiveChanges.length === 1;
+          const heading = document.createElement('summary');
+          heading.textContent = `${change.original === null ? 'New file' : 'Modified'} · ${change.path}`;
+          details.appendChild(heading);
+
+          const versions = document.createElement('div');
+          versions.className = 'agent-review-versions';
+          [
+            ['Before', change.original === null ? '(New file)' : change.original],
+            ['Proposed', change.content]
+          ].forEach(([label, content]) => {
+            const version = document.createElement('div');
+            const versionLabel = document.createElement('span');
+            versionLabel.className = 'agent-review-version-label';
+            versionLabel.textContent = label;
+            const preview = document.createElement('pre');
+            preview.textContent = content;
+            version.append(versionLabel, preview);
+            versions.appendChild(version);
+          });
+          details.appendChild(versions);
+          agentReviewFiles.appendChild(details);
+        });
+        agentReviewConflict.hidden = true;
+        agentReviewConflict.textContent = '';
+        agentReview.hidden = false;
+        agentActionButtons.forEach((button) => { button.disabled = true; });
+        if (agentStatus) agentStatus.textContent = `${effectiveChanges.length} change${effectiveChanges.length === 1 ? '' : 's'} to review`;
+        if (workbenchStatus) workbenchStatus.textContent = 'Agent changes ready for review';
+      }
+
+      function discardAgentChanges() {
+        pendingAgentChanges = null;
+        agentReview.hidden = true;
+        agentReviewConflict.hidden = true;
+        agentActionButtons.forEach((button) => { button.disabled = false; });
+        if (agentStatus) agentStatus.textContent = 'Ready';
+        if (workbenchStatus) workbenchStatus.textContent = 'Agent changes discarded';
+      }
+
+      function applyAgentChanges() {
+        if (!pendingAgentChanges) return;
+        saveActiveProjectFile();
+        const conflicts = pendingAgentChanges
+          .filter((change) => (projectFiles.has(change.path) ? projectFiles.get(change.path) : null) !== change.original)
+          .map((change) => change.path);
+        if (conflicts.length) {
+          agentReviewConflict.textContent = `Workspace files changed after the proposal: ${conflicts.join(', ')}. Discard and ask the agent again to avoid overwriting your edits.`;
+          agentReviewConflict.hidden = false;
+          return;
+        }
+
+        const changes = pendingAgentChanges;
+        const activePath = activeCodeFileName;
+        changes.forEach(({ path, content }) => {
+          projectFiles.set(path, content);
+        });
+        renderProjectFiles();
+        renderProjectTabs();
+        if (activePath && changes.some((change) => change.path === activePath)) {
+          setCodeEditorValue(projectFiles.get(activePath));
+        }
+        pendingAgentChanges = null;
+        agentReview.hidden = true;
+        agentReviewConflict.hidden = true;
+        agentActionButtons.forEach((button) => { button.disabled = false; });
+        updateCodeRunAvailability();
+        updateCodeEditorVisibility();
+        if (agentStatus) agentStatus.textContent = 'Ready';
+        if (workbenchStatus) workbenchStatus.textContent = 'Agent changes applied to browser workspace';
+        codeOutput.textContent = `Applied ${changes.length} file change${changes.length === 1 ? '' : 's'} to the browser workspace. New files are in Explorer; select one to open it. Download the project ZIP to save changes to disk.`;
+        resizeCodeOutput();
       }
 
       function addTypingMessage(content, imageDataUrl = '', imagePrompt = '') {
@@ -6033,16 +6789,7 @@
 
       tabButtons.forEach((button) => {
         button.addEventListener('click', () => {
-          const selectedTab = button.dataset.tab;
-
-          tabButtons.forEach((tab) => {
-            tab.classList.toggle('active', tab === button);
-          });
-
-          Object.entries(panels).forEach(([key, panel]) => {
-            panel.classList.toggle('active', key === selectedTab);
-          });
-          if (selectedTab === 'code') void ensureMonacoEditor();
+          setActiveWorkspaceTab(button.dataset.tab);
         });
       });
 
@@ -6283,31 +7030,6 @@
 
       updateCalculatorDisplay(calculatorState.value);
 
-      function loadCodeExample(language, force = false) {
-        if (!codeEditor || !codeLanguage) return;
-
-        if (activeCodeFileName) {
-          setCodeEditorLanguage(language);
-          updateCodeRunAvailability();
-          codeFileStatus.textContent = `${activeCodeFileName} · ${codeLanguage.options[codeLanguage.selectedIndex].textContent}`;
-          return;
-        }
-
-        const currentValue = getCodeEditorValue().trim();
-        const currentExample = codeExamples[language];
-        const otherExamples = Object.values(codeExamples).filter((example) => example !== currentExample);
-        const shouldReplace = force || !currentValue || otherExamples.includes(currentValue) || currentValue === 'Output will appear here.';
-
-        if (shouldReplace && currentExample) {
-          setCodeEditorValue(currentExample);
-          codeOutput.classList.remove('html-preview');
-          codeOutput.textContent = 'Output will appear here.';
-          resizeCodeOutput();
-        }
-        setCodeEditorLanguage(language);
-        updateCodeRunAvailability();
-      }
-
       async function importProjectFiles(fileList) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
@@ -6353,7 +7075,15 @@
 
       if (codeLanguage) {
         codeLanguage.addEventListener('change', () => {
-          loadCodeExample(codeLanguage.value, true);
+          saveActiveProjectFile();
+          setCodeEditorLanguage(codeLanguage.value);
+          updateCodeRunAvailability();
+          if (workbenchLanguage) {
+            workbenchLanguage.textContent = codeLanguage.selectedOptions[0]?.textContent.trim() || codeLanguage.value;
+          }
+          codeFileStatus.textContent = activeCodeFileName
+            ? `${activeCodeFileName} · ${codeLanguage.selectedOptions[0]?.textContent}`
+            : 'No file open. Select a file in Explorer or create/open a file.';
         });
       }
 
@@ -6383,6 +7113,10 @@
       }
 
       document.getElementById('newProjectButton').addEventListener('click', () => {
+        if (pendingAgentChanges) {
+          codeFileStatus.textContent = 'Apply or discard the pending agent review before starting a new project.';
+          return;
+        }
         if (projectFiles.size && !window.confirm('Start a new empty project? Download your current project first if you need a copy.')) return;
         resetProject();
         projectNameInput.value = 'my-project';
@@ -6390,9 +7124,8 @@
 
       document.getElementById('addProjectFileButton').addEventListener('click', () => {
         try {
-          createProjectFile(projectFilePathInput.value);
-          codeFileStatus.textContent = `Created ${activeCodeFileName}.`;
-          focusCodeEditor();
+          const createdPath = createProjectFile(projectFilePathInput.value);
+          codeFileStatus.textContent = `Created ${createdPath}. Select it in Explorer to open it.`;
         } catch (error) {
           codeFileStatus.textContent = `Could not create file: ${error.message || error}`;
         }
@@ -6418,16 +7151,15 @@
         projectFiles.delete(activeCodeFileName);
         openProjectPaths = openProjectPaths.filter((path) => path !== activeCodeFileName);
         activeCodeFileName = '';
-        const nextPath = openProjectPaths[openProjectPaths.length - 1] || projectFiles.keys().next().value;
+        const nextPath = openProjectPaths[openProjectPaths.length - 1];
         if (nextPath) {
           selectProjectFile(nextPath);
         } else {
           setCodeEditorValue('');
+          updateCodeEditorVisibility();
           renderProjectFiles();
           renderProjectTabs();
           projectFilePathInput.value = '';
-          codeLanguage.value = 'plaintext';
-          setCodeEditorLanguage('plaintext');
           updateCodeRunAvailability();
         }
         codeFileStatus.textContent = 'Deleted the selected file from this project.';
@@ -6468,6 +7200,11 @@
         buildProjectButton.addEventListener('click', () => void runProjectAgent());
       }
 
+      if (applyAgentChangesButton) applyAgentChangesButton.addEventListener('click', applyAgentChanges);
+      if (discardAgentChangesButton) discardAgentChangesButton.addEventListener('click', discardAgentChanges);
+      if (toggleCodeOutputButton) toggleCodeOutputButton.addEventListener('click', toggleCodeOutputPanel);
+      if (clearAgentChatButton) clearAgentChatButton.addEventListener('click', clearAgentConversation);
+
       if (clearOutputButton) {
         clearOutputButton.addEventListener('click', () => {
           codeOutput.classList.remove('html-preview');
@@ -6480,6 +7217,9 @@
         renderProjectFiles();
         renderProjectTabs();
         updateCodeRunAvailability();
+        if (workbenchLanguage) {
+          workbenchLanguage.textContent = codeLanguage.selectedOptions[0]?.textContent.trim() || codeLanguage.value;
+        }
       }
 
       if (codeEditor) {
@@ -6522,8 +7262,7 @@
           chatMessages.innerHTML = '';
           showWelcomeMessage();
           renderHistory();
-          tabButtons.forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === 'chat'));
-          Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle('active', key === 'chat'));
+          setActiveWorkspaceTab('chat');
           messageInput.focus();
         });
       }
@@ -6892,8 +7631,7 @@
           currentChatId = createChatId();
           showWelcomeMessage();
           renderHistory();
-          tabButtons.forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === 'chat'));
-          Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle('active', key === 'chat'));
+          setActiveWorkspaceTab('chat');
           messageInput.focus();
         });
       }
@@ -6958,6 +7696,7 @@
       if (replyModeToggle) replyModeToggle.checked = apiModeEnabled;
       if (replyModeLabel) replyModeLabel.textContent = apiModeEnabled ? 'Smart mode' : 'Normal mode';
       showWelcomeMessage();
+      setActiveWorkspaceTab('chat');
       initializeClerkAuth();
       updateAccountUi();
 
