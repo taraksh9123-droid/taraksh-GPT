@@ -4617,11 +4617,20 @@
 
       .preview-sparkle { color: #c3b4ff; font-size: 1.5rem; line-height: 1; }
       .preview-empty-kicker {
+        display: block;
+        align-self: stretch;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         color: var(--secondary);
-        font-size: 0.62rem;
+        font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.08em;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        text-align: center;
         text-transform: uppercase;
+        white-space: normal;
       }
 
       .project-preview-empty h2 {
