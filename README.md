@@ -6,13 +6,11 @@ A browser-based AI assistant for chat, coding, web searches, weather updates, im
 
 - **Smart chat mode** powered by Groq
 - **Normal mode** with built-in browser responses and web search helpers
-- **VS Code-style code workspace** with Monaco, project explorer, open-file tabs, and support for editing many languages
-- **Multi-file projects** with file/folder import, create/rename/delete, and project ZIP downloads
+- **Agent-first app builder** with live build activity, a sandboxed app preview, and a read-only generated-code viewer
+- **Multi-file app generation** from a natural-language request, with project ZIP export
 - **Open VSX extensions panel** for searching and downloading compatible VSIX packages
-- **Project Agent** that can generate or update multi-file projects from natural-language instructions
-- **In-browser execution** for HTML, JavaScript, and Python
-- **Code execution** for browser JavaScript, HTML previews, and Python through Pyodide
-- **Code Agent** that can review, explain, improve, or write code directly into the editor
+- **Project Agent** that generates complete, visually polished applications across multiple files and gives each project a fitting name
+- **Browser preview** for generated HTML apps, isolated in a sandboxed frame
 - **Calculator** with keyboard-friendly controls
 - **Weather updates** using Open-Meteo
 - **Web search** using DuckDuckGo
@@ -34,7 +32,7 @@ A browser-based AI assistant for chat, coding, web searches, weather updates, im
 
 The project is a static, browser-first application with a small server-side proxy:
 
-- **Frontend:** `index.html` contains the page markup, styles, and vanilla JavaScript. It manages the interface, chat state, local guest storage, exports, browser features, and calls to external services. Monaco Editor is loaded from a pinned jsDelivr release when the Code workspace opens; a basic text editor remains available if the CDN cannot load. There is no bundler or compile step.
+- **Frontend:** `index.html` contains the page markup, styles, and vanilla JavaScript. It manages the interface, chat state, local guest storage, exports, browser features, and calls to external services. Monaco is loaded from a pinned jsDelivr release for read-only inspection; a read-only text viewer remains available if the CDN cannot load. There is no bundler or compile step.
 - **Public configuration:** `config.js` supplies the deployed Worker URL and Clerk publishable key. These values are visible to website visitors and must never contain private API keys or secrets.
 - **Backend:** `worker.js` runs on Cloudflare Workers. It proxies Smart mode requests to Groq, generates images with Workers AI, verifies Clerk session tokens, and accesses D1 for account history.
 - **Account database:** `schema.sql` defines the D1 tables for Clerk users and saved chats.
@@ -50,10 +48,9 @@ The project is a static, browser-first application with a small server-side prox
 | Clerk sign-in | Browser → Clerk JavaScript SDK; browser sends a Clerk session token to the Worker for verification |
 | Signed-in history | Browser → Worker `/api/chats...` → Cloudflare D1, scoped to the verified account |
 | Guest history | Browser → this browser's `localStorage`; it is not uploaded unless the user signs in and history migration runs |
-| Local code files | Browser file/folder picker → in-memory project workspace → browser download/ZIP; contents are sent to Groq only when the user explicitly requests a code review or Code Agent task |
+| Generated project files | User's explicit app prompt and current generated project → Worker → Groq; generated files stay in browser memory and can be exported locally as a ZIP |
 | Extension search | Browser → Open VSX search API; VSIX packages are downloaded from Open VSX and are not installed or run in this app |
 | Normal-mode web search and weather | Browser → DuckDuckGo and Open-Meteo |
-| Python | Browser downloads Pyodide when Python execution is used |
 | Project ZIP | Browser loads pinned JSZip from jsDelivr and creates the archive locally; project contents are not uploaded to the CDN |
 
 The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and returns CORS headers for approved origins. Browser code does not receive the Groq API key or Clerk secret key.
@@ -67,11 +64,11 @@ The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and ret
 - In Smart mode, after the first exchange the app makes a separate Groq request to create a concise session title. If title generation fails, the first prompt is used as a fallback; old chats with that fallback title retry title generation when opened in Smart mode. Normal mode does not request AI titles.
 - Markdown tables and inline formatting in assistant replies are rendered in the chat. The application stores message content so history can be restored and exported.
 - TXT and Markdown exports download the current conversation. PDF uses the browser print dialog; choose **Save as PDF**. Generated images are included in saved history and supported exports.
-- The Code workspace presents an activity bar, Explorer, project file list, tabs, output panel, and agent sidebar. Monaco provides syntax highlighting for many languages; HTML, JavaScript, and Python can run in-browser. Other languages can be edited and handled by the agent, but are not executed by this static app.
-- Open files or folders from the computer, edit them in the project workspace, and download an individual file or a ZIP copy. Imports are kept in browser memory and do not overwrite originals.
-- **Build / edit project** sends the explicit prompt and current project files to Groq through the Worker. It creates or updates files in the explorer; it does not delete files or execute generated code. **Check code** and single-file agent requests send only the active file and prompt. Opening or editing files alone does not upload them.
+- The **AI Studio** workspace is centered on the App Builder. Its empty preview introduces the **Plan → Build → Debug → Run** workflow; generated apps appear there when ready. Each request follows **Plan → Build → Debug → Run → Inspect**: the agent plans the user flows and visual direction, builds the app, performs a thorough static review, runs browser-ready HTML in the sandbox, then inspects rendered text, layout/style samples, accessibility indicators, and runtime errors. When needed, it makes one focused post-run repair and reruns the preview. The inspection is a DOM/runtime report, not a pixel screenshot. The **Activity** tab lists files sent as request context, exact files created or updated, and preview files. The model does not provide per-file read telemetry, and the agent has no terminal or shell access, so command execution is reported as none. Activity summaries do not expose private model reasoning.
+- **Preview** runs generated HTML in a sandboxed frame. **Code** shows generated files in a read-only Monaco viewer; users cannot edit source directly. Use **Export** to download the project ZIP.
+- **Build app** sends the explicit prompt and current project files to Groq through the Worker. For a new app, the agent selects a concise project name and uses a polished, product-appropriate visual design by default; existing names are preserved unless the user asks to change them. Unmentioned files are preserved, and generated files remain in browser memory until exported. When no framework is specified, the agent is asked to create a browser-runnable `index.html` app when practical.
 - The **Open VSX** panel searches the Open VSX registry and links to package downloads/details. This static Monaco app cannot install or run VS Code extensions; install a downloaded VSIX in a compatible desktop IDE.
-- Voice recognition, speech synthesis, Python, image understanding, and network-backed services depend on browser support and connectivity. Image understanding requires the configured Worker and Groq vision-model availability.
+- Voice recognition, speech synthesis, image understanding, and network-backed services depend on browser support and connectivity. Image understanding requires the configured Worker and Groq vision-model availability.
 
 ### Saved data and limits
 
@@ -131,16 +128,18 @@ Configure Clerk and the Worker:
 
 Clerk controls which identity providers and sign-in methods are available in its hosted UI. Guest mode and other chat tools continue to work. Existing guest chats are copied to the account after sign-in. Previous Google/GitHub account records remain in D1 but are not automatically linked to Clerk users. Signing out leaves account history on the server and returns to local guest history.
 
-## Code Agent
+## AI Studio
 
-Open the **Code** tab to use the Code Agent:
+Open the **AI Studio** workspace tab to use the App Builder:
 
-1. Write a prompt in the agent sidebar.
-2. Click **Ask agent**.
-3. Ask for explanations, fixes, improvements, or new code.
-4. When the request generates code, the result is placed directly in the editor.
+1. Describe the application or project change in the agent prompt.
+2. Click **Build app** (or press Ctrl+Enter).
+3. Review the plan and visual direction, then follow the **Build → Debug → Run → Inspect** status updates.
+4. Open **Activity** to inspect context files, applied changes, build steps, and the sandbox preview run.
+5. Use **Preview** to try a browser-ready app or **Code** to inspect its read-only source.
+6. Click **Export** to download the generated project as a ZIP.
 
-Use **Run code** to execute the current editor contents, or **Check code** for a focused review.
+The agent applies generated changes after its static debug review, runs browser-ready HTML apps in the sandbox, then inspects a limited DOM/runtime report and can make one focused repair followed by a rerun. This inspection is not a screenshot or full end-to-end test. The agent does not execute terminal commands; framework projects without an HTML entry point are not run in this browser workspace.
 
 ## Deployment
 
@@ -155,7 +154,7 @@ For GitHub Pages:
 
 For local development, open `index.html` in a browser. Normal mode and guest history can be explored without a build step. Smart chat, generated images, Clerk sign-in, and account history require a reachable, correctly configured Worker. A `file://` preview is not a substitute for testing the published HTTPS site because browser origin checks differ.
 
-There is no package manager manifest or bundled automated test suite. Before publishing Worker changes, run `node --check worker.js`; also test the affected flow from the deployed site. Python execution may download runtime files on first use.
+There is no package manager manifest or bundled automated test suite. Before publishing Worker changes, run `node --check worker.js`; also test the affected flow from the deployed site.
 
 ## Privacy and limitations
 
@@ -169,7 +168,7 @@ There is no package manager manifest or bundled automated test suite. Before pub
 - Clerk authenticates users; the Worker verifies Clerk session tokens and scopes D1 access to the verified Clerk account.
 - Search requests are sent to DuckDuckGo.
 - Weather requests are sent to Open-Meteo.
-- Voice, speech, image, and Python features depend on browser support and network availability.
+- Voice, speech, and image features depend on browser support and network availability.
 - Browser local storage can be cleared by resetting settings or clearing site data.
 
 ## Project files
