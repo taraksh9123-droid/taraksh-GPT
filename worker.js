@@ -322,12 +322,12 @@ async function handleOpenRouter(request, env, corsHeaders) {
   let messagesSize = 0;
   for (const message of body.messages) {
     if (!message || !['system', 'user', 'assistant'].includes(message.role) ||
-        typeof message.content !== 'string' || message.content.length > 100000) {
+        typeof message.content !== 'string' || message.content.length > 300000) {
       return errorResponse('The request contains an invalid message.', 400, corsHeaders);
     }
     messagesSize += message.content.length;
   }
-  if (messagesSize > 200000) return errorResponse('The request messages are too large.', 400, corsHeaders);
+  if (messagesSize > 400000) return errorResponse('The request messages are too large.', 400, corsHeaders);
 
   const maxTokens = body.max_tokens ?? 4096;
   const temperature = body.temperature ?? 0.2;
@@ -349,11 +349,19 @@ async function handleOpenRouter(request, env, corsHeaders) {
       model: 'openai/gpt-oss-20b',
       messages: body.messages,
       temperature,
-      max_tokens: maxTokens
+      max_tokens: maxTokens,
+      ...(body.response_format?.type === 'json_object' ? { response_format: { type: 'json_object' } } : {})
     })
   });
   const data = await openRouterResponse.json();
-  return jsonResponse(data, openRouterResponse.status, corsHeaders);
+  const responseHeaders = {
+    ...corsHeaders,
+    'Access-Control-Expose-Headers': 'Retry-After',
+    'Content-Type': 'application/json'
+  };
+  const retryAfter = openRouterResponse.headers.get('Retry-After');
+  if (retryAfter) responseHeaders['Retry-After'] = retryAfter;
+  return new Response(JSON.stringify(data), { status: openRouterResponse.status, headers: responseHeaders });
 }
 
 async function handleImageGeneration(request, env, corsHeaders) {
