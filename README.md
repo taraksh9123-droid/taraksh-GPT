@@ -93,7 +93,7 @@ AI Studio code review, Code Agent, and app-building requests use the OpenRouter 
 
 `https://openrouter.ai/api/v1/chat/completions`
 
-The Worker uses `openai/gpt-oss-20b` for AI Studio and reads the private `OPENROUTER_API_KEY` Worker secret. Add that secret under **Settings → Variables and Secrets** in Cloudflare. Do not put an OpenRouter key in `index.html`, GitHub Pages, or `config.js`. AI Studio uses the same public `GROQ_PROXY_URL` Worker base URL, while Smart chat and image understanding continue to use Groq.
+The Worker uses DeepSeek V4.1 Flash (`deepseek/deepseek-v4.1-flash-1017`), a non-Pro coding model with a 1M-token context. OpenRouter currently lists it at $0.02 per million input tokens and $0.20 per million output tokens; provider pricing can vary. AI Studio processes files in separate requests and allows up to 99,999 completion tokens per request. The Worker reads the private `OPENROUTER_API_KEY` secret. Add it under **Settings → Variables and Secrets** in Cloudflare. Do not put an OpenRouter key in `index.html`, GitHub Pages, or `config.js`. AI Studio uses the same public `GROQ_PROXY_URL` Worker base URL, while Smart chat and image understanding continue to use Groq.
 
 ## Image generation
 

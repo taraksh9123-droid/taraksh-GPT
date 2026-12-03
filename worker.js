@@ -1,6 +1,8 @@
 const MAX_CHAT_BYTES = 750000;
 const MAX_SAVED_CHATS = 1000;
 const MAX_IMAGE_DATA_URL_LENGTH = 160000;
+const MAX_OPENROUTER_COMPLETION_TOKENS = 99999;
+const OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
 const CLERK_JWKS_CACHE_MS = 60 * 60 * 1000;
 const clerkJwksCache = new Map();
 
@@ -331,7 +333,7 @@ async function handleOpenRouter(request, env, corsHeaders) {
 
   const maxTokens = body.max_tokens ?? 4096;
   const temperature = body.temperature ?? 0.2;
-  if (!Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > 24576 ||
+  if (!Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > MAX_OPENROUTER_COMPLETION_TOKENS ||
       typeof temperature !== 'number' || !Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
     return errorResponse('The model settings are invalid.', 400, corsHeaders);
   }
@@ -346,7 +348,7 @@ async function handleOpenRouter(request, env, corsHeaders) {
       'X-Title': 'Taraksh GPT AI Studio'
     },
     body: JSON.stringify({
-      model: 'openai/gpt-oss-20b',
+      model: OPENROUTER_MODEL,
       messages: body.messages,
       temperature,
       max_tokens: maxTokens,

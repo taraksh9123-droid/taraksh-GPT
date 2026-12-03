@@ -5395,6 +5395,7 @@
       const MAX_PROJECT_FILE_COUNT = 100;
       const MAX_PROJECT_TOTAL_SIZE = 25 * 1024 * 1024;
       const MAX_AGENT_PROJECT_SIZE = 250000;
+      const MAX_AGENT_COMPLETION_TOKENS = 99999;
       const JSZIP_VERSION = '3.10.1';
       const projectFiles = new Map();
       let pendingAgentChanges = null;
@@ -7798,7 +7799,12 @@
             conversationContext ? `Recent Agent conversation:\n${conversationContext}` : '',
             '',
             code
-          ].join('\n'), '', { includeRecentConversation: false, enableBrowserSearch: false, cleanResponse: false });
+          ].join('\n'), '', {
+            includeRecentConversation: false,
+            enableBrowserSearch: false,
+            maxTokens: MAX_AGENT_COMPLETION_TOKENS,
+            cleanResponse: false
+          });
           if (!response) throw new Error('The hosted OpenRouter proxy is not configured.');
           const codeBlock = response.match(/```(?:[a-zA-Z0-9+#.-]+)?\s*\n([\s\S]*?)```/);
           const asksForCode = /\b(?:write|create|generate|implement|build|develop|fix|change|update|refactor|modify|rewrite|add|remove|replace)\b/i.test(instruction);
@@ -8036,7 +8042,7 @@
             ].join('\n\n'), '', {
               includeRecentConversation: false,
               enableBrowserSearch: false,
-              maxTokens: 24576,
+              maxTokens: MAX_AGENT_COMPLETION_TOKENS,
               temperature: 0.2,
               responseFormat: 'json_object',
               systemPrompt: 'You are a careful application-building agent. Return exactly one complete, accurate file at a time as valid JSON. Follow the requested stack and shared file plan.',
@@ -8119,7 +8125,7 @@
             ].join('\n\n'), '', {
               includeRecentConversation: false,
               enableBrowserSearch: false,
-              maxTokens: 24576,
+              maxTokens: MAX_AGENT_COMPLETION_TOKENS,
               temperature: 0.1,
               responseFormat: 'json_object',
               systemPrompt: 'You are a careful static code reviewer. Review only the target file and return complete corrected contents only when a real fix is needed.',
@@ -8239,7 +8245,7 @@
                     ].join('\n\n'), '', {
                       includeRecentConversation: false,
                       enableBrowserSearch: false,
-                      maxTokens: 24576,
+                      maxTokens: MAX_AGENT_COMPLETION_TOKENS,
                       temperature: 0.1,
                       responseFormat: 'json_object',
                       systemPrompt: 'You are a careful post-run application debugger. Review only the target file against the supplied sandbox report and return complete focused fixes only for verified issues. Do not claim screenshot or interaction access.',
