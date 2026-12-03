@@ -88,16 +88,17 @@
       <ul>
         <li>
           When you use Smart chat or AI-generated chat titles, relevant prompts and conversation
-          context are sent through the app's Cloudflare Worker to Groq. <strong>Check code</strong>
-          and single-file Code Agent requests send the active file and your prompt.
-          <strong>Build / edit project</strong> sends your prompt and the current project files.
+          context are sent through the app's Cloudflare Worker to Groq. AI Studio
+          <strong>Check code</strong>, Code Agent, and <strong>Build / edit project</strong>
+          requests are sent through the Worker to OpenRouter using the active file or relevant
+          project files and your prompt.
           These code requests do not include your unrelated chat history.
         </li>
         <li>
           Local code files are opened and edited in your browser. Opening or editing files does
-          not upload them; project contents are sent to Groq only when you explicitly choose a code
-          review or Code Agent action. Downloads save copies and do not overwrite the original
-          files.
+          not upload them; project contents are sent to OpenRouter only when you explicitly choose
+          a code review, Code Agent, or Build / edit project action. Downloads save copies and do
+          not overwrite the original files.
         </li>
         <li>
           Monaco Editor and (when you download a project ZIP) JSZip are loaded from the jsDelivr
@@ -131,7 +132,7 @@
         These services receive the information needed for the feature you request and process it
         under their own privacy policies. Clerk profile details are used only for sign-in and the
         account features described here. They are not sold, used for advertising or AI-model
-        training, or sent to Groq or image-generation services by the app.
+        training, or sent to Groq, OpenRouter, or image-generation services by the app.
       </p>
 
       <h2>Storage, security, and retention</h2>

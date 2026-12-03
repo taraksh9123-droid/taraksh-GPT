@@ -34,7 +34,7 @@ The project is a static, browser-first application with a small server-side prox
 
 - **Frontend:** `index.html` contains the page markup, styles, and vanilla JavaScript. It manages the interface, chat state, local guest storage, exports, browser features, and calls to external services. Monaco is loaded from a pinned jsDelivr release for read-only inspection; a read-only text viewer remains available if the CDN cannot load. There is no bundler or compile step.
 - **Public configuration:** `config.js` supplies the deployed Worker URL and Clerk publishable key. These values are visible to website visitors and must never contain private API keys or secrets.
-- **Backend:** `worker.js` runs on Cloudflare Workers. It proxies Smart mode requests to Groq, generates images with Workers AI, verifies Clerk session tokens, and accesses D1 for account history.
+- **Backend:** `worker.js` runs on Cloudflare Workers. It proxies Smart mode requests to Groq and AI Studio requests to OpenRouter, generates images with Workers AI, verifies Clerk session tokens, and accesses D1 for account history.
 - **Account database:** `schema.sql` defines the D1 tables for Clerk users and saved chats.
 - **Deployment configuration:** `wrangler.toml` names the Worker and declares its `CHAT_HISTORY` D1 and `AI` Workers AI bindings.
 
@@ -48,12 +48,12 @@ The project is a static, browser-first application with a small server-side prox
 | Clerk sign-in | Browser → Clerk JavaScript SDK; browser sends a Clerk session token to the Worker for verification |
 | Signed-in history | Browser → Worker `/api/chats...` → Cloudflare D1, scoped to the verified account |
 | Guest history | Browser → this browser's `localStorage`; it is not uploaded unless the user signs in and history migration runs |
-| Generated project files | User's explicit app prompt and current generated project → Worker → Groq; generated files stay in browser memory and can be exported locally as a ZIP |
+| AI Studio requests | User's explicit app prompt and relevant project files → Worker → OpenRouter; generated files stay in browser memory and can be exported locally as a ZIP |
 | Extension search | Browser → Open VSX search API; VSIX packages are downloaded from Open VSX and are not installed or run in this app |
 | Normal-mode web search and weather | Browser → DuckDuckGo and Open-Meteo |
 | Project ZIP | Browser loads pinned JSZip from jsDelivr and creates the archive locally; project contents are not uploaded to the CDN |
 
-The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and returns CORS headers for approved origins. Browser code does not receive the Groq API key or Clerk secret key.
+The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and returns CORS headers for approved origins. Browser code does not receive the Groq or OpenRouter API keys or Clerk secret key.
 
 ### Main interface and conversation behavior
 
@@ -66,7 +66,7 @@ The Worker applies the configured `ALLOWED_ORIGIN` check to API requests and ret
 - TXT and Markdown exports download the current conversation. PDF uses the browser print dialog; choose **Save as PDF**. Generated images are included in saved history and supported exports.
 - The **AI Studio** workspace is centered on the App Builder. Its empty preview introduces the **Plan → Build → Debug → Run** workflow; generated apps appear there when ready. Each request follows **Plan → Build → Debug → Run → Inspect**: the agent plans the user flows and visual direction, builds the app, performs a thorough static review, runs browser-ready HTML in the sandbox, then inspects rendered text, layout/style samples, accessibility indicators, and runtime errors. When needed, it makes one focused post-run repair and reruns the preview. The inspection is a DOM/runtime report, not a pixel screenshot. The **Activity** tab lists files sent as request context, exact files created or updated, and preview files. The model does not provide per-file read telemetry, and the agent has no terminal or shell access, so command execution is reported as none. Activity summaries do not expose private model reasoning.
 - **Preview** runs generated HTML in a sandboxed frame. **Code** shows generated files in a read-only Monaco viewer; users cannot edit source directly. Use **Export** to download the project ZIP.
-- **Build app** sends the explicit prompt and current project files to Groq through the Worker. For a new app, the agent selects a concise project name and uses a polished, product-appropriate visual design by default; existing names are preserved unless the user asks to change them. Unmentioned files are preserved, and generated files remain in browser memory until exported. When no framework is specified, the agent is asked to create a browser-runnable `index.html` app when practical.
+- **AI Studio code review, Code Agent, and Build app** send the explicit prompt and relevant project files to OpenRouter through the Worker. For a new app, the agent selects a concise project name and uses a polished, product-appropriate visual design by default; existing names are preserved unless the user asks to change them. Unmentioned files are preserved, and generated files remain in browser memory until exported. When no framework is specified, the agent is asked to create a browser-runnable `index.html` app when practical.
 - The **Open VSX** panel searches the Open VSX registry and links to package downloads/details. This static Monaco app cannot install or run VS Code extensions; install a downloaded VSIX in a compatible desktop IDE.
 - Voice recognition, speech synthesis, image understanding, and network-backed services depend on browser support and connectivity. Image understanding requires the configured Worker and Groq vision-model availability.
 
@@ -87,6 +87,14 @@ Smart text chat uses `openai/gpt-oss-20b`, which supports Groq's built-in browse
 
 The Worker forwards the model, messages, temperature, and completion-token settings it needs. It does not expose the Groq credential to the browser.
 
+## OpenRouter configuration
+
+AI Studio code review, Code Agent, and app-building requests use the OpenRouter Chat Completions API through the configured Cloudflare Worker:
+
+`https://openrouter.ai/api/v1/chat/completions`
+
+The Worker uses `openai/gpt-oss-20b` for AI Studio and reads the private `OPENROUTER_API_KEY` Worker secret. Add that secret under **Settings → Variables and Secrets** in Cloudflare. Do not put an OpenRouter key in `index.html`, GitHub Pages, or `config.js`. AI Studio uses the same public `GROQ_PROXY_URL` Worker base URL, while Smart chat and image understanding continue to use Groq.
+
 ## Image generation
 
 In chat, ask for an image (for example, **“Generate an image of a dog”**). The Worker uses Cloudflare Workers AI with `@cf/black-forest-labs/flux-1-schnell`; `wrangler.toml` configures the required `AI` binding. If deploying from the Cloudflare dashboard, add a **Workers AI** binding named `AI` under the Worker’s **Settings → Bindings**, then deploy.
@@ -95,15 +103,15 @@ Workers AI currently includes a free daily allocation of 10,000 Neurons. Request
 
 ## GitHub Pages deployment, step by step
 
-1. Create a replacement key in the Groq console. Do not share or paste it into GitHub.
+1. Create API keys in the Groq and OpenRouter consoles. Do not share or paste them into GitHub.
 2. Open Cloudflare Dashboard, then go to **Workers & Pages**.
 3. Select **Create**, **Start with Hello World**, and name the Worker `taraksh-gpt-groq-proxy`.
 4. Open the Worker editor, replace the example code with the contents of `worker.js`, add the Workers AI binding named `AI` under **Settings → Bindings**, and deploy it.
-5. Open **Settings**, **Variables and Secrets**, and add a secret named `GROQ_API_KEY` with the replacement key as its value.
+5. Open **Settings**, **Variables and Secrets**, and add a secret named `GROQ_API_KEY` with the replacement key as its value, plus a secret named `OPENROUTER_API_KEY` for AI Studio.
 6. Add a plain variable named `ALLOWED_ORIGIN` with your exact GitHub Pages origin, for example `https://taraksh9123-droid.github.io`. Do not include a path or trailing slash.
 7. Copy the Worker URL, which normally looks like `https://taraksh-gpt-groq-proxy.<account-subdomain>.workers.dev`.
 8. In this repository, create `config.js` from `config.example.js` and set `GROQ_PROXY_URL` to the Worker URL.
-9. Commit and push `config.js` and `index.html`. `config.js` contains public configuration only; never put `GROQ_API_KEY` or `CLERK_SECRET_KEY` in it.
+9. Commit and push `config.js` and `index.html`. `config.js` contains public configuration only; never put API keys or `CLERK_SECRET_KEY` in it.
 10. In GitHub, open **Settings**, **Pages**, and deploy from the repository branch if Pages is not already enabled.
 11. Open the GitHub Pages site and test Chat in Smart mode.
 
@@ -159,7 +167,7 @@ There is no package manager manifest or bundled automated test suite. Before pub
 ## Privacy and limitations
 
 - Read the [Privacy Policy](./privacy.html) and [Terms of Service](./terms.html) for the app's data practices and usage terms.
-- Chat requests in Smart mode are sent to Groq.
+- Chat requests in Smart mode are sent to Groq; AI Studio code review and build-agent requests are sent to OpenRouter.
 - Smart text chat can use Groq's built-in browser search (powered by Exa) for current information; normal-mode web searches use DuckDuckGo.
 - Attached images and their prompts are sent through the configured Worker to Groq for image understanding.
 - Smart mode sends the first user message and assistant reply to Groq once more to generate a concise title. Older chats whose title still matches the first prompt retry title generation when opened in Smart mode; if generation fails, the first prompt remains the fallback.
