@@ -1,8 +1,6 @@
 const MAX_CHAT_BYTES = 750000;
 const MAX_SAVED_CHATS = 1000;
 const MAX_IMAGE_DATA_URL_LENGTH = 160000;
-const MAX_OPENROUTER_COMPLETION_TOKENS = 99999;
-const OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
 const CLERK_JWKS_CACHE_MS = 60 * 60 * 1000;
 const clerkJwksCache = new Map();
 
@@ -312,60 +310,6 @@ async function handleGroq(request, env, corsHeaders) {
   return jsonResponse(data, groqResponse.status, corsHeaders);
 }
 
-async function handleOpenRouter(request, env, corsHeaders) {
-  const openRouterApiKey = env.OPENROUTER_API_KEY;
-  if (!openRouterApiKey) return errorResponse('OPENROUTER_API_KEY is not configured on the Worker.', 500, corsHeaders);
-
-  const body = await readJson(request);
-  if (!body) return errorResponse('Invalid JSON request.', 400, corsHeaders);
-  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 50) {
-    return errorResponse('Between 1 and 50 messages are required.', 400, corsHeaders);
-  }
-  let messagesSize = 0;
-  for (const message of body.messages) {
-    if (!message || !['system', 'user', 'assistant'].includes(message.role) ||
-        typeof message.content !== 'string' || message.content.length > 300000) {
-      return errorResponse('The request contains an invalid message.', 400, corsHeaders);
-    }
-    messagesSize += message.content.length;
-  }
-  if (messagesSize > 400000) return errorResponse('The request messages are too large.', 400, corsHeaders);
-
-  const maxTokens = body.max_tokens ?? 4096;
-  const temperature = body.temperature ?? 0.2;
-  if (!Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > MAX_OPENROUTER_COMPLETION_TOKENS ||
-      typeof temperature !== 'number' || !Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
-    return errorResponse('The model settings are invalid.', 400, corsHeaders);
-  }
-
-  const origin = request.headers.get('Origin');
-  const openRouterResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${openRouterApiKey}`,
-      ...(origin ? { 'HTTP-Referer': origin } : {}),
-      'X-Title': 'Taraksh GPT AI Studio'
-    },
-    body: JSON.stringify({
-      model: OPENROUTER_MODEL,
-      messages: body.messages,
-      temperature,
-      max_tokens: maxTokens,
-      ...(body.response_format?.type === 'json_object' ? { response_format: { type: 'json_object' } } : {})
-    })
-  });
-  const data = await openRouterResponse.json();
-  const responseHeaders = {
-    ...corsHeaders,
-    'Access-Control-Expose-Headers': 'Retry-After',
-    'Content-Type': 'application/json'
-  };
-  const retryAfter = openRouterResponse.headers.get('Retry-After');
-  if (retryAfter) responseHeaders['Retry-After'] = retryAfter;
-  return new Response(JSON.stringify(data), { status: openRouterResponse.status, headers: responseHeaders });
-}
-
 async function handleImageGeneration(request, env, corsHeaders) {
   if (!env.AI) {
     return errorResponse('Workers AI binding AI is not configured. Add the AI binding to the Worker and deploy it.', 503, corsHeaders);
@@ -424,10 +368,6 @@ export default {
       if (url.pathname === '/api/images/generate') {
         if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
         return await handleImageGeneration(request, env, corsHeaders);
-      }
-      if (url.pathname === '/api/openrouter') {
-        if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
-        return await handleOpenRouter(request, env, corsHeaders);
       }
       if (url.pathname === '/api/account') {
         return await handleAccount(request, env, corsHeaders, allowedOrigins);

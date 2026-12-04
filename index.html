@@ -1413,6 +1413,60 @@
         grid-column: 1 / -1;
       }
 
+      .ai-studio-key-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        width: 100%;
+        gap: 8px;
+      }
+
+      .ai-studio-key-actions input {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .settings-box.ai-studio-byok-setting {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-content: stretch;
+        align-items: stretch;
+        gap: 12px;
+        min-height: auto;
+      }
+
+      .ai-studio-provider-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+        gap: 10px 14px;
+      }
+
+      .ai-studio-provider-row .label-text {
+        margin-right: auto;
+      }
+
+      .ai-studio-provider-row select {
+        min-width: 140px;
+      }
+
+      .ai-studio-byok-setting .extension-notice {
+        width: 100%;
+        margin: 0;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 520px) {
+        .ai-studio-key-actions {
+          grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+        }
+
+        .ai-studio-key-actions input {
+          grid-column: 1 / -1;
+        }
+      }
+
       .settings-box:hover {
         border-color: rgba(124, 156, 255, 0.55);
         background-color: var(--panel);
@@ -4715,6 +4769,195 @@
       body.light-mode .message.user,
       body.light-mode .agent-message.user { background: #e9e5f7; color: var(--text); }
 
+      body.light-mode {
+        --light-surface: #ffffff;
+        --light-surface-soft: #f7f8fc;
+        --light-surface-raised: #eef1f8;
+        --light-border: #dfe3ef;
+        --light-text: #172033;
+        --light-muted: #64748b;
+      }
+
+      body.light-mode .app-shell,
+      body.light-mode .workspace,
+      body.light-mode .workspace > .panel,
+      body.light-mode .chat-messages {
+        color: var(--light-text);
+      }
+
+      body.light-mode .app-sidebar,
+      body.light-mode .chat-shell,
+      body.light-mode .workspace,
+      body.light-mode .workspace > .panel,
+      body.light-mode .code-panel,
+      body.light-mode .code-toolbar,
+      body.light-mode .code-main-header,
+      body.light-mode .code-activity-bar,
+      body.light-mode .code-sidebar,
+      body.light-mode .agent-sidebar,
+      body.light-mode .code-editor-stack,
+      body.light-mode .project-tabs,
+      body.light-mode .settings-panel,
+      body.light-mode .calculator-panel,
+      body.light-mode .history-panel {
+        background: var(--light-surface);
+      }
+
+      body.light-mode .app-sidebar {
+        border-color: var(--light-border);
+        box-shadow: 6px 0 24px rgba(55, 65, 81, 0.06);
+      }
+
+      body.light-mode .brand-wordmark {
+        background: linear-gradient(105deg, #33205f 0%, #5b3bb5 58%, #087c8a 100%);
+        background-clip: text;
+        color: transparent;
+        -webkit-background-clip: text;
+        text-shadow: none;
+      }
+
+      body.light-mode .sidebar-brand .app-logo {
+        border-color: #c9c1e8;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(113, 69, 216, 0.08), 0 5px 14px rgba(55, 65, 81, 0.12);
+      }
+
+      body.light-mode .chat-form,
+      body.light-mode .settings-box,
+      body.light-mode .settings-account,
+      body.light-mode .quick-start-btn,
+      body.light-mode .calculator,
+      body.light-mode .history-stat,
+      body.light-mode .account-panel,
+      body.light-mode .auth-card,
+      body.light-mode .agent-progress,
+      body.light-mode .agent-activity-status,
+      body.light-mode .agent-steps-group,
+      body.light-mode .agent-activity-group,
+      body.light-mode .ai-studio-key-panel {
+        border-color: var(--light-border);
+        background: var(--light-surface-soft);
+        box-shadow: 0 8px 24px rgba(55, 65, 81, 0.07);
+        color: var(--light-text);
+      }
+
+      body.light-mode .chat-input-row,
+      body.light-mode .agent-prompt,
+      body.light-mode .agent-message,
+      body.light-mode .code-output-panel,
+      body.light-mode .code-output-panel #codeOutput,
+      body.light-mode #codeEditor,
+      body.light-mode .monaco-editor-container,
+      body.light-mode .project-name-input,
+      body.light-mode .calculator-screen,
+      body.light-mode input,
+      body.light-mode textarea,
+      body.light-mode select {
+        border-color: var(--light-border);
+        background: var(--light-surface);
+        color: var(--light-text);
+      }
+
+      body.light-mode .muted,
+      body.light-mode .file-name,
+      body.light-mode .settings-header p,
+      body.light-mode .sidebar-history-heading,
+      body.light-mode .account-status,
+      body.light-mode .agent-progress p,
+      body.light-mode .agent-activity-note,
+      body.light-mode .agent-message-meta,
+      body.light-mode .ai-studio-key-status,
+      body.light-mode .quick-start-btn span {
+        color: var(--light-muted);
+      }
+
+      body.light-mode .tab-btn,
+      body.light-mode .secondary-btn,
+      body.light-mode .new-chat-btn,
+      body.light-mode .account-panel button,
+      body.light-mode .project-file-actions button,
+      body.light-mode .code-output-heading-actions button,
+      body.light-mode .agent-action,
+      body.light-mode .ai-studio-key-row button,
+      body.light-mode .ai-studio-key-remove {
+        border-color: var(--light-border);
+        background: var(--light-surface-raised);
+        color: var(--light-text);
+        box-shadow: none;
+      }
+
+      body.light-mode .tab-btn.active,
+      body.light-mode .tab-btn:hover,
+      body.light-mode .code-view-tab.active,
+      body.light-mode .code-activity-button.active,
+      body.light-mode .secondary-btn:not(.danger-btn):hover,
+      body.light-mode .account-panel .account-signin {
+        border-color: rgba(113, 69, 216, 0.28);
+        background: #ece8fb;
+        color: #5630bf;
+      }
+
+      body.light-mode .danger-btn,
+      body.light-mode .account-panel .account-signout {
+        border-color: #ef9a9a;
+        background: #fff2f2;
+        color: #b42318;
+      }
+
+      body.light-mode .send-btn {
+        background: #7145d8;
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(113, 69, 216, 0.22);
+      }
+
+      body.light-mode .voice-btn,
+      body.light-mode .attach-btn,
+      body.light-mode .calc-btn {
+        border-color: var(--light-border);
+        background: var(--light-surface);
+        color: var(--light-text);
+      }
+
+      body.light-mode .message.user {
+        border-color: #d8d8ef;
+        background: #ecebfa;
+        color: #24213f;
+        box-shadow: 0 8px 20px rgba(79, 70, 150, 0.08);
+      }
+
+      body.light-mode .message.assistant,
+      body.light-mode .agent-conversation {
+        background: transparent;
+        color: var(--light-text);
+      }
+
+      body.light-mode .ai-studio-key-actions input {
+        min-width: 0;
+        height: 40px;
+        border-radius: 10px;
+        padding: 0 12px;
+      }
+
+      body.light-mode .ai-studio-key-actions button {
+        min-width: 74px;
+        height: 40px;
+      }
+
+      body.light-mode .project-preview-empty,
+      body.light-mode .preview-build-flow li {
+        border-color: var(--light-border);
+        background: var(--light-surface);
+        color: var(--light-text);
+      }
+
+      body.light-mode .code-activity-files li,
+      body.light-mode .agent-build-steps li,
+      body.light-mode .project-file-list,
+      body.light-mode .extension-results,
+      body.light-mode .code-output-panel pre {
+        color: var(--light-text);
+      }
+
       @media (max-width: 700px) {
         .chat-messages { padding: 24px 16px; }
         .chat-form { width: calc(100% - 24px); margin: 8px 12px 14px; }
@@ -5128,6 +5371,23 @@
               <span class="slider"></span>
             </label>
           </div>
+          <div class="settings-box wide ai-studio-byok-setting">
+            <div class="ai-studio-provider-row">
+              <label class="label-text" for="aiStudioProviderSelect">AI Studio provider</label>
+              <select id="aiStudioProviderSelect" aria-label="Choose AI Studio provider">
+                <option value="openrouter">OpenRouter</option>
+                <option value="gemini">Gemini</option>
+                <option value="groq">Groq</option>
+              </select>
+              <span id="openRouterKeyStatus" class="account-status" aria-live="polite">Not configured</span>
+            </div>
+            <div class="ai-studio-key-actions">
+              <input id="openRouterApiKey" type="password" autocomplete="off" placeholder="sk-or-v1-..." aria-describedby="openRouterKeyHelp" />
+              <button id="saveOpenRouterKeyButton" class="secondary-btn" type="button">Save</button>
+              <button id="clearOpenRouterKeyButton" class="secondary-btn danger-btn" type="button">Clear</button>
+            </div>
+            <p id="openRouterKeyHelp" class="extension-notice">BYOK for AI Studio only. Your selected provider key is stored in this browser and sent directly to that provider. Smart chat remains unchanged.</p>
+          </div>
           <div class="settings-box">
             <span class="label-text">Bold text</span>
             <label class="switch" aria-label="Toggle bold text">
@@ -5315,6 +5575,12 @@
       const stopSpeechButton = document.getElementById('stopSpeechButton');
       const replyModeToggle = document.getElementById('replyModeToggle');
       const replyModeLabel = document.getElementById('replyModeLabel');
+      const openRouterApiKey = document.getElementById('openRouterApiKey');
+      const aiStudioProviderSelect = document.getElementById('aiStudioProviderSelect');
+      const openRouterKeyHelp = document.getElementById('openRouterKeyHelp');
+      const saveOpenRouterKeyButton = document.getElementById('saveOpenRouterKeyButton');
+      const clearOpenRouterKeyButton = document.getElementById('clearOpenRouterKeyButton');
+      const openRouterKeyStatus = document.getElementById('openRouterKeyStatus');
       const accentColor = document.getElementById('accentColor');
       const messageSizeRange = document.getElementById('messageSizeRange');
       const messageSizeValue = document.getElementById('messageSizeValue');
@@ -6561,8 +6827,16 @@
       }
 
       async function getOpenRouterReply(message, requestOptions = {}) {
-        const proxyUrl = getGroqProxyUrl();
-        if (!proxyUrl) return null;
+        const provider = localStorage.getItem('chatbot-ai-studio-provider') || 'openrouter';
+        const providerKeyNames = {
+          openrouter: 'chatbot-openrouter-api-key',
+          gemini: 'chatbot-ai-studio-gemini-key',
+          groq: 'chatbot-ai-studio-groq-key'
+        };
+        const apiKey = localStorage.getItem(providerKeyNames[provider]) || '';
+        if (!apiKey) {
+          throw new Error(`Add your ${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} API key in Settings before using AI Studio.`);
+        }
 
         const recentConversation = requestOptions.includeRecentConversation === false
           ? []
@@ -6573,27 +6847,67 @@
               role: entry.role,
               content: entry.content
             }));
-        const requestBody = JSON.stringify({
-          messages: [
-            {
-              role: 'system',
-              content: requestOptions.systemPrompt || 'You are a helpful, accurate AI coding assistant.'
-            },
-            ...recentConversation,
-            { role: 'user', content: message }
-          ],
-          temperature: requestOptions.temperature ?? 0.2,
-          max_tokens: requestOptions.maxTokens ?? 4096,
-          ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
-        });
+        const systemPrompt = requestOptions.systemPrompt || 'You are a helpful, accurate AI coding assistant.';
+        const messages = [
+          { role: 'system', content: systemPrompt },
+          ...recentConversation,
+          { role: 'user', content: message }
+        ];
+        let endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+        let headers = {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'Taraksh GPT AI Studio'
+        };
+        let requestBody;
+        if (provider === 'gemini') {
+          endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
+          headers = {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          };
+          requestBody = JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [
+              ...recentConversation.map((entry) => ({
+                role: entry.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: entry.content }]
+              })),
+              { role: 'user', parts: [{ text: typeof message === 'string' ? message : String(message) }] }
+            ],
+            generationConfig: {
+              temperature: requestOptions.temperature ?? 0.2,
+              maxOutputTokens: requestOptions.maxTokens ?? 4096
+            }
+          });
+        } else if (provider === 'groq') {
+          endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+          headers = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          };
+          requestBody = JSON.stringify({
+            model: 'openai/gpt-oss-20b',
+            messages,
+            temperature: requestOptions.temperature ?? 0.2,
+            max_completion_tokens: requestOptions.maxTokens ?? 4096
+          });
+        } else {
+          requestBody = JSON.stringify({
+            model: 'deepseek/deepseek-v4.1-flash-1017',
+            messages,
+            temperature: requestOptions.temperature ?? 0.2,
+            max_tokens: requestOptions.maxTokens ?? 4096,
+            ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
+          });
+        }
         const maxRetries = 3;
         let response;
         for (let attempt = 0; ; attempt += 1) {
-          response = await fetch(`${proxyUrl}/api/openrouter`, {
+          response = await fetch(endpoint, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
+            headers,
             body: requestBody
           });
           const canRetry = response.status === 429 || [500, 502, 503, 504].includes(response.status);
@@ -6623,11 +6937,27 @@
 
         const data = await response.json();
         if (!response.ok) {
-          const message = data.error?.message || 'OpenRouter did not respond.';
+          const message = data.error?.message || `${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} did not respond.`;
           if (/invalid|revoked|expired|api key|authentication/i.test(message)) {
-            throw new Error('The OpenRouter service rejected its configured key. The site owner must check the Worker secret.');
+            throw new Error(`${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} rejected your API key. Check or replace the key in Settings.`);
           }
           throw new Error(message);
+        }
+
+        if (provider === 'gemini') {
+          const text = data.candidates?.[0]?.content?.parts
+            ?.map((part) => part.text || '')
+            .join('')
+            .trim();
+          if (!text) throw new Error('Gemini returned an empty response.');
+          const finishReason = data.candidates?.[0]?.finishReason;
+          if (finishReason === 'MAX_TOKENS') {
+            throw new Error('Gemini reached its output limit. The incomplete response was not applied or run. Try a smaller request.');
+          }
+          if (finishReason === 'SAFETY' || finishReason === 'RECITATION') {
+            throw new Error('Gemini stopped the response. No incomplete files were applied or run.');
+          }
+          return requestOptions.cleanResponse === false ? text : cleanAssistantText(text);
         }
 
         const choice = data.choices?.[0];
@@ -7805,7 +8135,7 @@
             maxTokens: MAX_AGENT_COMPLETION_TOKENS,
             cleanResponse: false
           });
-          if (!response) throw new Error('The hosted OpenRouter proxy is not configured.');
+          if (!response) throw new Error('Add your OpenRouter API key in Settings before using AI Studio.');
           const codeBlock = response.match(/```(?:[a-zA-Z0-9+#.-]+)?\s*\n([\s\S]*?)```/);
           const asksForCode = /\b(?:write|create|generate|implement|build|develop|fix|change|update|refactor|modify|rewrite|add|remove|replace)\b/i.test(instruction);
           if (asksForCode && codeBlock) {
@@ -7999,7 +8329,7 @@
             systemPrompt: 'You are a careful application planner. Analyze the user-facing requirements, user flows, visual approach, and technical constraints before returning a clear implementation plan. Never expose private chain-of-thought.',
             cleanResponse: false
           });
-          if (!planResponse) throw new Error('The hosted OpenRouter proxy returned an empty planning response.');
+          if (!planResponse) throw new Error('The AI Studio provider returned an empty planning response.');
 
           const plan = parseAgentPlanResponse(planResponse);
           const visiblePlan = plan.visualDirection
@@ -9522,6 +9852,84 @@
         });
       }
 
+      function updateOpenRouterKeyStatus() {
+        if (!openRouterKeyStatus) return;
+        const provider = aiStudioProviderSelect?.value || 'openrouter';
+        const keyNames = {
+          openrouter: 'chatbot-openrouter-api-key',
+          gemini: 'chatbot-ai-studio-gemini-key',
+          groq: 'chatbot-ai-studio-groq-key'
+        };
+        const providerNames = {
+          openrouter: 'OpenRouter',
+          gemini: 'Gemini',
+          groq: 'Groq'
+        };
+        const providerName = providerNames[provider];
+        openRouterKeyStatus.textContent = localStorage.getItem(keyNames[provider])
+          ? 'Configured locally'
+          : 'Not configured';
+        if (openRouterKeyHelp) {
+          openRouterKeyHelp.textContent = `BYOK for AI Studio only. Your ${providerName} API key is stored in this browser and sent directly to ${providerName}. Smart chat remains unchanged.`;
+        }
+        if (openRouterApiKey) {
+          openRouterApiKey.placeholder = provider === 'gemini'
+            ? 'AIza...'
+            : provider === 'groq'
+              ? 'gsk_...'
+              : 'sk-or-v1-...';
+        }
+      }
+
+      if (aiStudioProviderSelect) {
+        aiStudioProviderSelect.value = localStorage.getItem('chatbot-ai-studio-provider') || 'openrouter';
+        aiStudioProviderSelect.addEventListener('change', () => {
+          localStorage.setItem('chatbot-ai-studio-provider', aiStudioProviderSelect.value);
+          updateOpenRouterKeyStatus();
+        });
+      }
+
+      if (saveOpenRouterKeyButton) {
+        saveOpenRouterKeyButton.addEventListener('click', () => {
+          const apiKey = openRouterApiKey?.value.trim() || '';
+          const provider = aiStudioProviderSelect?.value || 'openrouter';
+          const patterns = {
+            openrouter: /^sk-or-[A-Za-z0-9_-]+/,
+            gemini: /^AIza[A-Za-z0-9_-]+/,
+            groq: /^gsk_[A-Za-z0-9_-]+/
+          };
+          if (!patterns[provider].test(apiKey)) {
+            if (openRouterKeyStatus) openRouterKeyStatus.textContent = 'Enter a valid provider key';
+            openRouterApiKey?.focus();
+            return;
+          }
+          const keyNames = {
+            openrouter: 'chatbot-openrouter-api-key',
+            gemini: 'chatbot-ai-studio-gemini-key',
+            groq: 'chatbot-ai-studio-groq-key'
+          };
+          localStorage.setItem('chatbot-ai-studio-provider', provider);
+          localStorage.setItem(keyNames[provider], apiKey);
+          openRouterApiKey.value = '';
+          updateOpenRouterKeyStatus();
+        });
+      }
+
+      if (clearOpenRouterKeyButton) {
+        clearOpenRouterKeyButton.addEventListener('click', () => {
+          const provider = aiStudioProviderSelect?.value || 'openrouter';
+          const keyNames = {
+            openrouter: 'chatbot-openrouter-api-key',
+            gemini: 'chatbot-ai-studio-gemini-key',
+            groq: 'chatbot-ai-studio-groq-key'
+          };
+          localStorage.removeItem(keyNames[provider]);
+          if (openRouterApiKey) openRouterApiKey.value = '';
+          updateOpenRouterKeyStatus();
+        });
+      }
+      updateOpenRouterKeyStatus();
+
       const availableFonts = Array.from(fontSelect.options).map((option) => option.value);
       const savedFont = localStorage.getItem('chatbot-font');
       const initialFont = availableFonts.includes(savedFont) ? savedFont : availableFonts[0];
@@ -9811,6 +10219,14 @@
           applyTextSettings(false, 'Arial, Helvetica, sans-serif');
           applyCustomization('#a855f7', '16px');
           localStorage.removeItem('chatbot-reply-mode');
+          localStorage.removeItem('chatbot-openrouter-api-key');
+          localStorage.removeItem('chatbot-ai-studio-gemini-key');
+          localStorage.removeItem('chatbot-ai-studio-groq-key');
+          localStorage.removeItem('chatbot-ai-studio-provider');
+          if (aiStudioProviderSelect) aiStudioProviderSelect.value = 'openrouter';
+          updateOpenRouterKeyStatus();
+          if (openRouterApiKey) openRouterApiKey.value = '';
+          updateOpenRouterKeyStatus();
           if (replyModeToggle) replyModeToggle.checked = false;
           if (replyModeLabel) replyModeLabel.textContent = 'Normal mode';
           stopLightMusic();
