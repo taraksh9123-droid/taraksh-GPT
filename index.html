@@ -14,15 +14,15 @@
     <meta name="theme-color" content="#060d1d" />
     <link rel="canonical" href="https://taraksh9123-droid.github.io/taraksh-GPT/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Taraksh GPT | Free AI Chat, Web Search &amp; Coding Assistant" />
+    <meta property="og:title" content="Taraksh GPT | AI Chatbot &amp; AI Studio" />
     <meta property="og:description" content="Chat, search the web, understand images, use voice, code, calculate, check weather, and save conversations with Taraksh GPT." />
     <meta property="og:site_name" content="Taraksh GPT" />
     <meta property="og:url" content="https://taraksh9123-droid.github.io/taraksh-GPT/" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Taraksh GPT | Free AI Chat, Web Search &amp; Coding Assistant" />
+    <meta name="twitter:title" content="Taraksh GPT | AI Chatbot &amp; AI Studio" />
     <meta name="twitter:description" content="Chat, search the web, understand images, use voice, code, calculate, check weather, and save conversations with Taraksh GPT." />
-    <title>Taraksh GPT | Free AI Chat, Web Search &amp; Coding Assistant</title>
+    <title>Taraksh GPT | AI Chatbot &amp; AI Studio</title>
     <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <style>
@@ -4970,6 +4970,115 @@
         .preview-build-flow { gap: 5px; }
         .preview-build-flow li { padding: 5px 7px; font-size: 0.64rem; }
       }
+
+      .ai-studio-byok-setting {
+        min-width: 0;
+        padding: 20px;
+      }
+
+      .ai-studio-provider-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 16px;
+      }
+
+      .ai-studio-provider-row .label-text {
+        min-width: 0;
+        margin: 0;
+        align-self: center;
+      }
+
+      .ai-studio-provider-row select {
+        width: min(100%, 220px);
+        min-width: 150px;
+      }
+
+      .ai-studio-provider-row .account-status {
+        grid-column: 1 / -1;
+        width: fit-content;
+        max-width: 100%;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+
+      .ai-studio-key-actions {
+        grid-template-columns: minmax(0, 1fr) minmax(76px, auto) minmax(76px, auto);
+        gap: 10px;
+      }
+
+      .ai-studio-key-actions button {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .chat-export-setting {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px 20px;
+        min-height: 88px;
+      }
+
+      .chat-export-copy {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .chat-export-copy p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      .chat-export-actions {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+
+      .chat-export-actions button {
+        min-width: 72px;
+      }
+
+      @media (max-width: 520px) {
+        .ai-studio-provider-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ai-studio-provider-row select,
+        .ai-studio-provider-row .account-status {
+          grid-column: 1;
+          width: 100%;
+        }
+
+        .ai-studio-key-actions {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ai-studio-key-actions input {
+          grid-column: 1 / -1;
+        }
+
+        .chat-export-setting {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .chat-export-actions {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .chat-export-actions button {
+          min-width: 0;
+          padding-inline: 4px;
+          font-size: 0.72rem;
+          white-space: nowrap;
+        }
+      }
     </style>
   </head>
   <body>
@@ -5423,16 +5532,19 @@
             <button id="clearChatButton" class="secondary-btn danger-btn" type="button">Clear chat</button>
           </div>
           <div class="settings-box">
-            <span class="label-text">Export conversation</span>
+            <span class="label-text">Restore defaults</span>
+            <button id="resetSettingsButton" class="secondary-btn" type="button">Reset settings</button>
+          </div>
+          <div class="settings-box wide chat-export-setting">
+            <div class="chat-export-copy">
+              <span class="label-text">Export conversation</span>
+              <p>Save a copy of this chat in the format that works for you.</p>
+            </div>
             <div class="chat-export-actions" aria-label="Conversation export formats">
               <button id="downloadChatTextButton" class="secondary-btn" type="button" title="Download as plain text">TXT</button>
               <button id="downloadChatMarkdownButton" class="secondary-btn" type="button" title="Download as Markdown">Markdown</button>
               <button id="printChatButton" class="secondary-btn" type="button" title="Print or save as PDF">PDF</button>
             </div>
-          </div>
-          <div class="settings-box">
-            <span class="label-text">Restore defaults</span>
-            <button id="resetSettingsButton" class="secondary-btn" type="button">Reset settings</button>
           </div>
         </aside>
 
