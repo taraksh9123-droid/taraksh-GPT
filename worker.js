@@ -4,6 +4,37 @@ const MAX_IMAGE_DATA_URL_LENGTH = 160000;
 const MAX_AI_STUDIO_REQUESTS_PER_DAY = 10;
 const MAX_AI_STUDIO_COMPLETION_TOKENS = 8192;
 const MAX_AI_STUDIO_REQUEST_BYTES = 300000;
+const AI_STUDIO_PROJECT_RESPONSE_FORMAT = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'project_agent_response',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: {
+        visualDirection: { type: 'string' },
+        steps: { type: 'array', items: { type: 'string' } },
+        summary: { type: 'string' },
+        projectName: { type: 'string' },
+        files: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              path: { type: 'string' },
+              purpose: { type: 'string' },
+              content: { type: 'string' }
+            },
+            required: ['path', 'purpose', 'content'],
+            additionalProperties: false
+          }
+        }
+      },
+      required: ['visualDirection', 'steps', 'summary', 'projectName', 'files'],
+      additionalProperties: false
+    }
+  }
+};
 const CLERK_JWKS_CACHE_MS = 60 * 60 * 1000;
 const clerkJwksCache = new Map();
 
@@ -405,7 +436,7 @@ async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) 
     max_completion_tokens: MAX_AI_STUDIO_COMPLETION_TOKENS
   };
   if (body.response_format?.type === 'json_object') {
-    groqRequestBody.response_format = { type: 'json_object' };
+    groqRequestBody.response_format = AI_STUDIO_PROJECT_RESPONSE_FORMAT;
   }
 
   const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
