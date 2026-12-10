@@ -85,7 +85,7 @@
         devices. The app stores a daily built-in AI Studio request counter for signed-in accounts.
         For guests, it stores a one-way HMAC of the network IP address provided by Cloudflare and
         a daily request counter; raw IP addresses are not stored by the app. Guest quota records
-        older than the current UTC day are deleted when the guest provider is used. When you sign
+        older than the current UTC day are deleted daily by the Worker. When you sign
         in while guest chats are saved, the app copies those chats into your account. Signing out
         does not delete saved account chats.
       </p>

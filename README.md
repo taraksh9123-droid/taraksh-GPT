@@ -73,7 +73,7 @@ The Worker provides these hosted routes:
 | `/api/account` | Clerk-authenticated profile sync |
 | `/api/chats` and `/api/chats/:id` | Clerk-authenticated D1 chat history |
 
-Deploy `worker.js` using the included `wrangler.toml` or the Cloudflare dashboard. Configure the bindings and values below before testing:
+Deploy `worker.js` using the included `wrangler.toml` or the Cloudflare dashboard. The Wrangler config schedules guest quota cleanup daily at 00:17 UTC; for dashboard-only deployments, add a Cron Trigger with `17 0 * * *`. Configure the bindings and values below before testing:
 
 - **Secret `GROQ_API_KEY`:** Groq key for Smart chat, image understanding, and built-in AI Studio.
 - **Secret `AI_STUDIO_IP_HASH_SECRET`:** Random secret of at least 32 characters used to HMAC guest IPs for daily quota tracking. The raw IP is not stored.

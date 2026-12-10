@@ -42,6 +42,17 @@ function jsonResponse(data, status, corsHeaders) {
   return Response.json(data, { status, headers: corsHeaders });
 }
 
+function proxyJsonResponse(response, corsHeaders) {
+  return new Response(response.body, {
+    status: response.status,
+    headers: {
+      ...corsHeaders,
+      'Cache-Control': 'no-store',
+      'Content-Type': 'application/json'
+    }
+  });
+}
+
 function errorResponse(message, status, corsHeaders) {
   return jsonResponse({ error: { message } }, status, corsHeaders);
 }
@@ -340,8 +351,7 @@ async function handleGroq(request, env, corsHeaders) {
     },
     body: JSON.stringify(groqRequestBody)
   });
-  const data = await groqResponse.json();
-  return jsonResponse(data, groqResponse.status, corsHeaders);
+  return proxyJsonResponse(groqResponse, corsHeaders);
 }
 
 async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) {
@@ -403,9 +413,6 @@ async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) 
     ));
     const ipHash = Array.from(ipSignature, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-    await env.CHAT_HISTORY.prepare(
-      'DELETE FROM ai_studio_anonymous_daily_usage WHERE usage_date < ?'
-    ).bind(usageDate).run();
     usage = await env.CHAT_HISTORY.prepare(
       'INSERT INTO ai_studio_anonymous_daily_usage (ip_hash, usage_date, request_count) VALUES (?, ?, 1) ' +
       'ON CONFLICT(ip_hash) DO UPDATE SET ' +
@@ -447,8 +454,7 @@ async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) 
     },
     body: JSON.stringify(groqRequestBody)
   });
-  const data = await groqResponse.json();
-  return jsonResponse(data, groqResponse.status, corsHeaders);
+  return proxyJsonResponse(groqResponse, corsHeaders);
 }
 
 async function handleImageGeneration(request, env, corsHeaders) {
@@ -481,6 +487,14 @@ async function handleImageGeneration(request, env, corsHeaders) {
 }
 
 export default {
+  async scheduled(controller, env) {
+    if (!env.CHAT_HISTORY) throw new Error('Cloudflare D1 binding CHAT_HISTORY is not configured.');
+    const usageDate = new Date(controller.scheduledTime).toISOString().slice(0, 10);
+    await env.CHAT_HISTORY.prepare(
+      'DELETE FROM ai_studio_anonymous_daily_usage WHERE usage_date < ?'
+    ).bind(usageDate).run();
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';

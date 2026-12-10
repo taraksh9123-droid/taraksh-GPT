@@ -2,6 +2,9 @@ name = "taraksh-gpt-groq-proxy"
 main = "worker.js"
 compatibility_date = "2026-11-23"
 
+[triggers]
+crons = ["17 0 * * *"]
+
 [[d1_databases]]
 binding = "CHAT_HISTORY"
 database_id = "bfecf43b-229b-4830-85a6-9b034b94c294"
