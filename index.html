@@ -7369,9 +7369,16 @@
         });
       }
 
+      function shouldSearchChatWeb(message) {
+        return /\b(?:search the web|search online|browse|look up|latest|recent|current|up[\s-]to[\s-]date|today|tonight|yesterday|tomorrow|this week|this month|this year|news|weather|temperature|forecast|price|stock|exchange rate|score|live|as of|right now|sources?|citations?|links?)\b/i.test(message);
+      }
+
       async function getGroqReply(message, imageDataUrl = '', requestOptions = {}) {
         const proxyUrl = getGroqProxyUrl();
         if (!proxyUrl) return null;
+        const enableBrowserSearch = !imageDataUrl && (
+          requestOptions.enableBrowserSearch ?? shouldSearchChatWeb(message)
+        );
 
         const recentConversation = requestOptions.includeRecentConversation === false
           ? []
@@ -7401,14 +7408,14 @@
                 role: 'system',
                 content: imageDataUrl
                   ? 'You are a helpful chatbot. Answer clearly, accurately, and concisely using the supplied image when relevant.'
-                  : requestOptions.systemPrompt || 'You are a helpful chatbot. Answer clearly, accurately, and concisely. Use browser_search for current, recent, or time-sensitive information, and cite the sources it returns. For stable topics, answer without searching.'
+                  : requestOptions.systemPrompt || 'You are a helpful chatbot. Answer clearly, accurately, and concisely. Use browser_search for current, recent, or time-sensitive information when the tool is available, and cite its sources. If search is unavailable, be clear when you cannot verify current facts. Answer stable topics without searching.'
               },
               ...recentConversation,
               { role: 'user', content: userContent }
             ],
             temperature: requestOptions.temperature ?? 0.7,
             max_tokens: imageDataUrl ? 768 : requestOptions.maxTokens ?? 1024,
-            enable_browser_search: imageDataUrl ? false : requestOptions.enableBrowserSearch ?? true,
+            enable_browser_search: enableBrowserSearch,
             reasoning_effort: imageDataUrl ? 'none' : requestOptions.reasoningEffort ?? 'low'
           })
         });
@@ -9434,47 +9441,28 @@
 
       function addTypingMessage(content, imageDataUrl = '', imagePrompt = '') {
         const displayContent = cleanAssistantText(content);
-        return new Promise((resolve) => {
-          const el = document.createElement('div');
-          el.className = 'message assistant typing';
-          const contentEl = document.createElement('span');
-          contentEl.className = 'message-content';
-          el.appendChild(contentEl);
-          const messageShell = document.createElement('div');
-          messageShell.className = 'message-shell assistant';
-          messageShell.appendChild(el);
-          chatMessages.appendChild(messageShell);
-          scrollChatToBottom();
+        const el = document.createElement('div');
+        el.className = 'message assistant';
+        const contentEl = document.createElement('span');
+        contentEl.className = 'message-content';
+        el.appendChild(contentEl);
+        const messageShell = document.createElement('div');
+        messageShell.className = 'message-shell assistant';
+        messageShell.appendChild(el);
+        chatMessages.appendChild(messageShell);
 
-          let index = 0;
-          const typeNextChunk = () => {
-            const chunkSize = displayContent.length > 240 ? 8 : 4;
-            contentEl.textContent = displayContent.slice(0, index);
-            scrollChatToBottom();
-
-            if (index >= displayContent.length) {
-              renderAssistantContent(contentEl, displayContent);
-              el.classList.remove('typing');
-              addAssistantActions(messageShell);
-              const entry = { role: 'assistant', content: displayContent, feedback: null };
-              if (isValidGeneratedImageDataUrl(imageDataUrl)) {
-                el.appendChild(createGeneratedImageFigure(imageDataUrl, imagePrompt));
-                entry.imageDataUrl = imageDataUrl;
-                entry.imagePrompt = String(imagePrompt || '').slice(0, 2048);
-              }
-              messageLog.push(entry);
-              renderHistory();
-              scrollChatToBottom();
-              resolve();
-              return;
-            }
-
-            index = Math.min(index + chunkSize, content.length);
-            window.setTimeout(typeNextChunk, 12);
-          };
-
-          typeNextChunk();
-        });
+        contentEl.textContent = displayContent;
+        renderAssistantContent(contentEl, displayContent);
+        addAssistantActions(messageShell);
+        const entry = { role: 'assistant', content: displayContent, feedback: null };
+        if (isValidGeneratedImageDataUrl(imageDataUrl)) {
+          el.appendChild(createGeneratedImageFigure(imageDataUrl, imagePrompt));
+          entry.imageDataUrl = imageDataUrl;
+          entry.imagePrompt = String(imagePrompt || '').slice(0, 2048);
+        }
+        messageLog.push(entry);
+        renderHistory();
+        scrollChatToBottom();
       }
 
       function prepareImageForGroq(file) {
@@ -10966,7 +10954,7 @@
         } catch (error) {
           reply = `I could not complete that request. ${error.message || 'Please check your internet connection and try again.'}`;
         }
-        await addTypingMessage(reply, generatedImageDataUrl, imagePrompt || '');
+        addTypingMessage(reply, generatedImageDataUrl, imagePrompt || '');
         speakReply(reply);
         submitButton.disabled = false;
         submitButton.setAttribute('aria-label', 'Send message');
