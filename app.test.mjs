@@ -1,0 +1,351 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import vm from 'node:vm';
+import worker from './worker.js';
+
+const originalFetch = globalThis.fetch;
+
+test('AI Studio JSON mode uses Groq-compatible JSON output and preserves JSON content type', async () => {
+  let upstreamBody;
+  let upstreamAuthorization;
+  globalThis.fetch = async (_url, options) => {
+    upstreamBody = JSON.parse(options.body);
+    upstreamAuthorization = options.headers.Authorization;
+    return Response.json({ choices: [{ message: { content: '{"files":[]}' } }] });
+  };
+
+  try {
+    const response = await worker.fetch(new Request('https://worker.example/api/ai-studio', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://app.example',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '192.0.2.1'
+      },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: 'Return a project file as JSON.' }],
+        response_format: { type: 'json_object' }
+      })
+    }), {
+      ALLOWED_ORIGIN: 'https://app.example',
+      GROQ_API_KEY: 'chat-key',
+      AI_STUDIO_GROQ_API_KEY: 'studio-key',
+      AI_STUDIO_IP_HASH_SECRET: 'test-secret-with-at-least-32-characters',
+      CHAT_HISTORY: {
+        prepare() {
+          return { bind() { return { first: async () => ({ request_count: 1 }) }; } };
+        }
+      }
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'application/json');
+    assert.deepEqual(upstreamBody.response_format, { type: 'json_object' });
+    assert.equal(upstreamAuthorization, 'Bearer studio-key');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('AI Studio-only Groq credentials do not configure the chatbot route', async () => {
+  const response = await worker.fetch(new Request('https://worker.example/', {
+    method: 'POST',
+    headers: { Origin: 'https://app.example', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'Hello' }] })
+  }), {
+    ALLOWED_ORIGIN: 'https://app.example',
+    AI_STUDIO_GROQ_API_KEY: 'studio-key'
+  });
+
+  assert.equal(response.status, 500);
+  assert.match((await response.json()).error.message, /GROQ_API_KEY is not configured/);
+});
+
+test('image-generation Worker route returns Workers AI image bytes', async () => {
+  const imageBytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  let model;
+  let input;
+  const response = await worker.fetch(new Request('https://worker.example/api/images/generate', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://app.example',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ prompt: '  A mountain at sunrise  ' })
+  }), {
+    ALLOWED_ORIGIN: 'https://app.example',
+    AI: {
+      async run(modelName, modelInput) {
+        model = modelName;
+        input = modelInput;
+        return { image: imageBytes.toString('base64') };
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'image/jpeg');
+  assert.equal(model, '@cf/black-forest-labs/flux-1-schnell');
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), imageBytes);
+  assert.deepEqual(input, { prompt: 'A mountain at sunrise' });
+});
+
+test('chat frontend sends a bounded image prompt to the image Worker route', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      async function generateImageFromPrompt(');
+  const end = html.indexOf('\n      const weatherDescriptions', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  let requestUrl;
+  let requestOptions;
+  const generateImageFromPrompt = new Function(
+    'getGroqProxyUrl',
+    'fetch',
+    'optimizeGeneratedImage',
+    `${html.slice(start, end)}\nreturn generateImageFromPrompt;`
+  )(
+    () => 'https://worker.example',
+    async (url, options) => {
+      requestUrl = url;
+      requestOptions = options;
+      return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), {
+        headers: { 'Content-Type': 'image/jpeg' }
+      });
+    },
+    async (blob) => blob
+  );
+
+  const result = await generateImageFromPrompt('A mountain at sunrise');
+  assert.equal(requestUrl, 'https://worker.example/api/images/generate');
+  assert.deepEqual(JSON.parse(requestOptions.body), { prompt: 'A mountain at sunrise' });
+  assert.equal(result.type, 'image/jpeg');
+  await assert.rejects(() => generateImageFromPrompt('x'.repeat(2049)), /2048 characters/);
+});
+
+test('chat route forwards streaming responses and preserves SSE headers', async () => {
+  let upstreamBody;
+  globalThis.fetch = async (_url, options) => {
+    upstreamBody = JSON.parse(options.body);
+    return new Response('data: [DONE]\n\n', {
+      headers: { 'Content-Type': 'text/event-stream' }
+    });
+  };
+
+  try {
+    const response = await worker.fetch(new Request('https://worker.example/', {
+      method: 'POST',
+      headers: { Origin: 'https://app.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: 'Hello' }],
+        stream: true
+      })
+    }), { ALLOWED_ORIGIN: 'https://app.example', GROQ_API_KEY: 'chat-key' });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'text/event-stream');
+    assert.equal(await response.text(), 'data: [DONE]\n\n');
+    assert.equal(upstreamBody.stream, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Groq browser-search tool-choice failure retries without the unavailable tool', async () => {
+  const requests = [];
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    if (requests.length === 1) {
+      return Response.json({
+        error: { message: 'Tool choice is none, but model called a tool' }
+      }, { status: 400 });
+    }
+    return Response.json({
+      choices: [{ message: { content: 'Here is a concise answer.' } }]
+    });
+  };
+
+  try {
+    const response = await worker.fetch(new Request('https://worker.example/', {
+      method: 'POST',
+      headers: { Origin: 'https://app.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-20b',
+        messages: [{ role: 'user', content: 'Find current information.' }],
+        enable_browser_search: true
+      })
+    }), { ALLOWED_ORIGIN: 'https://app.example', GROQ_API_KEY: 'test-key' });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'application/json');
+    assert.equal((await response.json()).choices[0].message.content, 'Here is a concise answer.');
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].tool_choice, 'auto');
+    assert.equal(requests[1].tools, undefined);
+    assert.equal(requests[1].tool_choice, undefined);
+    assert.match(requests[1].messages[0].content, /Browser search is unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('chat stream parser assembles incremental Groq content deltas', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      async function readGroqStream(');
+  const end = html.indexOf('\n      async function getGroqReply', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const readGroqStream = new Function(
+    `${html.slice(start, end)}\nreturn readGroqStream;`
+  )();
+  const encoder = new TextEncoder();
+  const chunks = [
+    'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":" world"}}]}\n\n',
+    'data: [DONE]\n\n'
+  ];
+  const stream = new ReadableStream({
+    start(controller) {
+      chunks.forEach((chunk) => controller.enqueue(encoder.encode(chunk)));
+      controller.close();
+    }
+  });
+  const received = [];
+  const content = await readGroqStream(new Response(stream), (chunk) => received.push(chunk));
+
+  assert.equal(content, 'Hello world');
+  assert.deepEqual(received, ['Hello', ' world']);
+});
+
+test('speech answers stay off by default and speak when enabled', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function speakReply(');
+  const end = html.indexOf('\n      function setupVoiceChat', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const spoken = [];
+  let cancelCount = 0;
+  const window = {
+    speechSynthesis: {
+      getVoices: () => [{ lang: 'en-US', name: 'Test voice' }],
+      cancel: () => { cancelCount += 1; },
+      speak: (utterance) => spoken.push(utterance),
+      addEventListener() {}
+    }
+  };
+  class Utterance {
+    constructor(text) {
+      this.text = text;
+    }
+  }
+  const speech = new Function(
+    'window',
+    'navigator',
+    'SpeechSynthesisUtterance',
+    `let speechStopped = true;\nlet speechRequestId = 0;\n${html.slice(start, end)}\nreturn { speakReply, enable: () => { speechStopped = false; } };`
+  )(window, { language: 'en-US' }, Utterance);
+
+  speech.speakReply('This is silent by default.');
+  assert.equal(spoken.length, 0);
+  speech.enable();
+  speech.speakReply('A spoken\nanswer.');
+  assert.equal(spoken.length, 1);
+  assert.equal(spoken[0].text, 'A spoken answer.');
+  assert.equal(spoken[0].lang, 'en-US');
+  assert.equal(cancelCount, 1);
+});
+
+test('voice input submits the recognized transcript and disables unsupported browsers', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function setupVoiceChat(');
+  const end = html.indexOf('\n      function playMusicNote', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  class Recognition {
+    start() { this.started = true; }
+    stop() { this.stopped = true; }
+  }
+  const listeners = {};
+  const voiceButton = {
+    disabled: false,
+    title: '',
+    classList: { add() {}, remove() {} },
+    setAttribute() {},
+    addEventListener(name, callback) { listeners[name] = callback; }
+  };
+  const messageInput = { value: '' };
+  let submitCount = 0;
+  const setup = new Function(
+    'window',
+    'navigator',
+    'voiceButton',
+    'messageInput',
+    'chatForm',
+    `let speechRecognition = null;\nlet isListening = false;\n${html.slice(start, end)}\nreturn { setupVoiceChat, recognition: () => speechRecognition };`
+  )(
+    { SpeechRecognition: Recognition },
+    { language: 'en-US' },
+    voiceButton,
+    messageInput,
+    { requestSubmit() { submitCount += 1; } }
+  );
+
+  setup.setupVoiceChat();
+  const recognition = setup.recognition();
+  listeners.pointerdown({ preventDefault() {} });
+  assert.equal(recognition.started, true);
+  recognition.onstart();
+  recognition.onresult({ results: [[{ transcript: '  Hello there  ' }]] });
+  assert.equal(messageInput.value, 'Hello there');
+  assert.equal(submitCount, 1);
+  listeners.pointerup();
+  assert.equal(recognition.stopped, true);
+
+  const unsupportedButton = { disabled: false, title: '' };
+  const unsupportedSetup = new Function(
+    'window',
+    'navigator',
+    'voiceButton',
+    'messageInput',
+    'chatForm',
+    `let speechRecognition = null;\nlet isListening = false;\n${html.slice(start, end)}\nreturn setupVoiceChat;`
+  )({}, { language: 'en-US' }, unsupportedButton, messageInput, {});
+  unsupportedSetup();
+  assert.equal(unsupportedButton.disabled, true);
+  assert.match(unsupportedButton.title, /not supported/);
+});
+
+test('executable inline scripts in the main page have valid JavaScript syntax', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([_, attributes]) => !/\bsrc\s*=/.test(attributes)
+      && !/\btype\s*=\s*["']application\/ld\+json["']/i.test(attributes));
+  assert.ok(scripts.length > 0);
+  for (const [index, [, , source]] of scripts.entries()) {
+    new vm.Script(source, { filename: `index.html:inline-script-${index + 1}` });
+  }
+});
+
+test('agent JSON parser accepts valid JSON surrounded by explanatory text', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function parseAgentJsonObject(');
+  const end = html.indexOf('\n      function parseAgentPlanResponse', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const parseAgentJsonObject = new Function(
+    `${html.slice(start, end)}\nreturn parseAgentJsonObject;`
+  )();
+
+  const result = parseAgentJsonObject(
+    'Completed. Output follows:\n{"files":[{"path":"index.html","content":"const data = { value: 1 };"}]}\nDone.',
+    ['files'],
+    'Invalid response'
+  );
+  assert.equal(result.files[0].path, 'index.html');
+  assert.equal(result.files[0].content, 'const data = { value: 1 };');
+});
+
+test.after(() => {
+  globalThis.fetch = originalFetch;
+});

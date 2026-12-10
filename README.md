@@ -4,8 +4,8 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 
 ## Features
 
-- **Chat:** Normal mode provides browser-side helpers; Smart mode sends requests to Groq through the Worker.
-- **AI Studio:** Build multi-file apps with a plan/build/debug/run workflow, preview generated HTML in a sandbox, inspect generated source and activity, and export a project ZIP.
+- **Chat:** Normal mode provides browser-side helpers; Smart mode streams Groq replies through the Worker as they are generated.
+- **AI Studio:** Uses its own Worker route and provider settings to build apps with a plan/build/debug/run workflow, preview generated HTML in a sandbox, inspect generated source and activity, and export a project ZIP.
 - **AI Studio providers:** Use the built-in hosted provider without signing in (10 requests per IP address per UTC day for guests or 10 per signed-in account, with a 4,096-token reply cap), or choose OpenRouter, Gemini, or Groq and provide your own key.
 - **Code tools:** Check or work with code files, and browse/download VSIX packages from Open VSX. Extensions cannot be installed or executed in the browser app.
 - **Chat tools:** Web search, weather, image understanding, image generation, voice input, speech playback, and calculator.
@@ -67,7 +67,7 @@ The Worker provides these hosted routes:
 
 | Route | Purpose |
 | --- | --- |
-| `POST /` | Groq Smart chat |
+| `POST /` | Streaming Groq Smart chat |
 | `POST /api/ai-studio` | Built-in AI Studio, with a 10-request daily IP limit for guests or account limit when signed in |
 | `POST /api/images/generate` | Image generation with Cloudflare Workers AI |
 | `/api/account` | Clerk-authenticated profile sync |
@@ -75,7 +75,8 @@ The Worker provides these hosted routes:
 
 Deploy `worker.js` using the included `wrangler.toml` or the Cloudflare dashboard. The Wrangler config schedules guest quota cleanup daily at 00:17 UTC; for dashboard-only deployments, add a Cron Trigger with `17 0 * * *`. Configure the bindings and values below before testing:
 
-- **Secret `GROQ_API_KEY`:** Groq key for Smart chat, image understanding, and built-in AI Studio.
+- **Secret `GROQ_API_KEY`:** Groq key for Smart chat and image understanding.
+- **Optional secret `AI_STUDIO_GROQ_API_KEY`:** Separate Groq key for built-in AI Studio. If unset, AI Studio falls back to `GROQ_API_KEY`.
 - **Secret `AI_STUDIO_IP_HASH_SECRET`:** Random secret of at least 32 characters used to HMAC guest IPs for daily quota tracking. The raw IP is not stored.
 - **Variable `ALLOWED_ORIGIN`:** Exact frontend origin, such as `https://taraksh9123-droid.github.io`; use comma-separated origins when required. Do not include a path or trailing slash.
 - **Binding `AI`:** Cloudflare Workers AI binding for image generation.
@@ -84,7 +85,7 @@ Deploy `worker.js` using the included `wrangler.toml` or the Cloudflare dashboar
 
 The repository's `wrangler.toml` contains the Worker name and binding declarations. Verify its D1 database ID and the target Cloudflare account before deployment.
 
-The built-in AI Studio route needs the existing `CHAT_HISTORY` D1 binding, `ALLOWED_ORIGIN`, and the `GROQ_API_KEY` and `AI_STUDIO_IP_HASH_SECRET` Worker secrets. `CLERK_ISSUER` remains necessary for sign-in and account features, but not for guest AI Studio requests. Run the updated, idempotent schema against the remote database before deploying. The ID below is the one currently listed in `wrangler.toml`; confirm it is the intended Cloudflare database:
+The built-in AI Studio route needs the existing `CHAT_HISTORY` D1 binding, `ALLOWED_ORIGIN`, a Groq key (`AI_STUDIO_GROQ_API_KEY` or `GROQ_API_KEY`), and the `AI_STUDIO_IP_HASH_SECRET` Worker secret. `CLERK_ISSUER` remains necessary for sign-in and account features, but not for guest AI Studio requests. Run the updated, idempotent schema against the remote database before deploying. The ID below is the one currently listed in `wrangler.toml`; confirm it is the intended Cloudflare database:
 
 ```powershell
 wrangler d1 execute bfecf43b-229b-4830-85a6-9b034b94c294 --remote --file=./schema.sql
@@ -124,10 +125,10 @@ The Worker limits each account to 1,000 chats. Each chat can contain at most 500
 
 | Feature | Data path |
 | --- | --- |
-| Smart chat and AI titles | Browser → Worker → Groq |
+| Smart chat and AI titles | Browser → streaming chat route → Groq |
 | Image understanding | Browser compresses the image → Worker → Groq vision model |
 | Image generation | Browser → Worker → Cloudflare Workers AI |
-| Built-in AI Studio | Browser → Worker (HMAC-IP or Clerk-account quota) → Groq |
+| Built-in AI Studio | Browser → isolated AI Studio route (HMAC-IP or Clerk-account quota) → Groq |
 | AI Studio BYOK | Browser → selected provider (OpenRouter, Gemini, or Groq) |
 | Account history | Browser → Worker, verified Clerk session → D1 |
 | Guest history | Browser `localStorage` |
@@ -147,9 +148,10 @@ Chat transcripts and built-in AI Studio daily usage counters are stored in the c
 
 ## Validation and limitations
 
-There is no bundled automated test suite. Check Worker syntax before deploying:
+Run the focused regression tests and check Worker syntax before deploying:
 
 ```powershell
+node --test app.test.mjs
 node --check worker.js
 ```
 

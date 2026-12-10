@@ -4,37 +4,7 @@ const MAX_IMAGE_DATA_URL_LENGTH = 160000;
 const MAX_AI_STUDIO_REQUESTS_PER_DAY = 10;
 const MAX_AI_STUDIO_COMPLETION_TOKENS = 8192;
 const MAX_AI_STUDIO_REQUEST_BYTES = 300000;
-const AI_STUDIO_PROJECT_RESPONSE_FORMAT = {
-  type: 'json_schema',
-  json_schema: {
-    name: 'project_agent_response',
-    strict: true,
-    schema: {
-      type: 'object',
-      properties: {
-        visualDirection: { type: 'string' },
-        steps: { type: 'array', items: { type: 'string' } },
-        summary: { type: 'string' },
-        projectName: { type: 'string' },
-        files: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              path: { type: 'string' },
-              purpose: { type: 'string' },
-              content: { type: 'string' }
-            },
-            required: ['path', 'purpose', 'content'],
-            additionalProperties: false
-          }
-        }
-      },
-      required: ['visualDirection', 'steps', 'summary', 'projectName', 'files'],
-      additionalProperties: false
-    }
-  }
-};
+const AI_STUDIO_PROJECT_RESPONSE_FORMAT = { type: 'json_object' };
 const CLERK_JWKS_CACHE_MS = 60 * 60 * 1000;
 const clerkJwksCache = new Map();
 
@@ -45,10 +15,11 @@ function jsonResponse(data, status, corsHeaders) {
 function proxyJsonResponse(response, corsHeaders) {
   return new Response(response.body, {
     status: response.status,
+    statusText: response.statusText,
     headers: {
       ...corsHeaders,
       'Cache-Control': 'no-store',
-      'Content-Type': 'application/json'
+      'Content-Type': response.headers.get('Content-Type') || 'application/json'
     }
   });
 }
@@ -333,7 +304,8 @@ async function handleGroq(request, env, corsHeaders) {
     model: body.model || 'openai/gpt-oss-20b',
     messages: body.messages,
     temperature: body.temperature ?? 0.7,
-    max_completion_tokens: body.max_completion_tokens ?? body.max_tokens ?? 1024
+    max_completion_tokens: body.max_completion_tokens ?? body.max_tokens ?? 1024,
+    stream: body.stream === true
   };
   if (body.reasoning_effort !== undefined) {
     groqRequestBody.reasoning_effort = body.reasoning_effort;
@@ -343,7 +315,8 @@ async function handleGroq(request, env, corsHeaders) {
     groqRequestBody.tool_choice = 'auto';
   }
 
-  const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+  let groqResponse = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -351,6 +324,32 @@ async function handleGroq(request, env, corsHeaders) {
     },
     body: JSON.stringify(groqRequestBody)
   });
+
+  if (groqRequestBody.tools && groqResponse.status === 400) {
+    const errorBody = await groqResponse.clone().json().catch(() => null);
+    const message = errorBody?.error?.message || '';
+    if (/tool choice is none.{0,80}model called a tool/i.test(message)) {
+      const fallbackBody = { ...groqRequestBody };
+      delete fallbackBody.tools;
+      delete fallbackBody.tool_choice;
+      fallbackBody.messages = [
+        {
+          role: 'system',
+          content: 'Browser search is unavailable for this request. Do not claim to have searched or cite invented sources; state when current facts cannot be verified.'
+        },
+        ...fallbackBody.messages
+      ];
+      groqResponse = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${groqApiKey}`
+        },
+        body: JSON.stringify(fallbackBody)
+      });
+    }
+  }
+
   return proxyJsonResponse(groqResponse, corsHeaders);
 }
 
@@ -362,8 +361,8 @@ async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) 
     ? await getClerkSession(request, env, allowedOrigins)
     : null;
 
-  const groqApiKey = env.GROQ_API_KEY || env.Groq_Api_key;
-  if (!groqApiKey) return errorResponse('GROQ_API_KEY is not configured on the Worker.', 503, corsHeaders);
+  const groqApiKey = env.AI_STUDIO_GROQ_API_KEY || env.GROQ_API_KEY || env.Groq_Api_key;
+  if (!groqApiKey) return errorResponse('AI_STUDIO_GROQ_API_KEY or GROQ_API_KEY is not configured on the Worker.', 503, corsHeaders);
 
   const contentLength = Number(request.headers.get('Content-Length') || 0);
   if (contentLength > MAX_AI_STUDIO_REQUEST_BYTES) {

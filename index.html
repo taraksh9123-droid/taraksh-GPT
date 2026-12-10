@@ -7373,6 +7373,46 @@
         return /\b(?:search the web|search online|browse|look up|latest|recent|current|up[\s-]to[\s-]date|today|tonight|yesterday|tomorrow|this week|this month|this year|news|weather|temperature|forecast|price|stock|exchange rate|score|live|as of|right now|sources?|citations?|links?)\b/i.test(message);
       }
 
+      async function readGroqStream(response, onChunk) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let content = '';
+        const processLine = (line) => {
+          if (!line.startsWith('data:')) return;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') return;
+          let event;
+          try {
+            event = JSON.parse(payload);
+          } catch {
+            throw new Error('Groq returned invalid streaming data.');
+          }
+          if (event.error?.message) throw new Error(event.error.message);
+          const delta = event.choices?.[0]?.delta?.content;
+          const text = typeof delta === 'string'
+            ? delta
+            : Array.isArray(delta)
+              ? delta.map((part) => typeof part.text === 'string' ? part.text : '').join('')
+              : '';
+          if (!text) return;
+          content += text;
+          onChunk(text);
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          buffer += decoder.decode(value, { stream: !done });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          lines.forEach((line) => processLine(line.replace(/\r$/, '')));
+          if (done) break;
+        }
+        if (buffer.trim()) processLine(buffer.replace(/\r$/, ''));
+        if (!content.trim()) throw new Error('Groq returned an empty response.');
+        return content;
+      }
+
       async function getGroqReply(message, imageDataUrl = '', requestOptions = {}) {
         const proxyUrl = getGroqProxyUrl();
         if (!proxyUrl) return null;
@@ -7416,12 +7456,13 @@
             temperature: requestOptions.temperature ?? 0.7,
             max_tokens: imageDataUrl ? 768 : requestOptions.maxTokens ?? 1024,
             enable_browser_search: enableBrowserSearch,
-            reasoning_effort: imageDataUrl ? 'none' : requestOptions.reasoningEffort ?? 'low'
+            reasoning_effort: imageDataUrl ? 'none' : requestOptions.reasoningEffort ?? 'low',
+            stream: !imageDataUrl && typeof requestOptions.onChunk === 'function'
           })
         });
 
-        const data = await response.json();
         if (!response.ok) {
+          const data = await response.json();
           const groqMessage = data.error?.message || 'Groq did not respond.';
           if (/invalid|revoked|expired|api key|authentication/i.test(groqMessage)) {
             throw new Error('The hosted Groq service rejected its configured key. The site owner must rotate the Worker secret.');
@@ -7429,7 +7470,9 @@
           throw new Error(groqMessage);
         }
 
-        const rawReply = data.choices?.[0]?.message?.content?.trim();
+        const rawReply = typeof requestOptions.onChunk === 'function' && response.body?.getReader
+          ? await readGroqStream(response, requestOptions.onChunk)
+          : (await response.json()).choices?.[0]?.message?.content?.trim();
         if (!rawReply) throw new Error('Groq returned an empty response.');
         return requestOptions.cleanResponse === false ? rawReply : cleanAssistantText(rawReply);
       }
@@ -7516,7 +7559,8 @@
               model: 'openai/gpt-oss-20b',
               messages,
               temperature: requestOptions.temperature ?? 0.2,
-              max_completion_tokens: requestOptions.maxTokens ?? 4096
+              max_completion_tokens: requestOptions.maxTokens ?? 4096,
+              ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
             });
           } else {
             requestBody = JSON.stringify({
@@ -7527,7 +7571,7 @@
               ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
             });
           }
-          const maxRetries = 3;
+          const maxRetries = 1;
           let response;
           for (let attempt = 0; ; attempt += 1) {
             response = await fetch(endpoint, {
@@ -7547,12 +7591,13 @@
               ? Math.max(1000, retryAfterSeconds * 1000)
               : Number.isFinite(retryAfterDate)
                 ? Math.max(1000, retryAfterDate - Date.now())
-                : [15000, 30000, 60000][Math.min(attempt, 2)];
-            const waitMs = Math.min(retryDelay, 120000);
+                : 1000;
+            const waitMs = Math.min(retryDelay, 3000);
             const waitSeconds = Math.ceil(waitMs / 1000);
-            const waitMessage = `OpenRouter is busy. Waiting ${waitSeconds} seconds before retrying; incomplete files will not be applied or run.`;
+            const providerLabel = provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter';
+            const waitMessage = `${providerLabel} is busy. Waiting ${waitSeconds} seconds before one retry; incomplete files will not be applied or run.`;
             if (buildProjectButton?.classList.contains('is-loading')) {
-              setAgentProgress('working', 'Waiting for OpenRouter', waitMessage);
+              setAgentProgress('working', `Waiting for ${providerLabel}`, waitMessage);
             } else if (codeOutput) {
               codeOutput.textContent = waitMessage;
               resizeCodeOutput();
@@ -8788,18 +8833,61 @@
         }
       }
 
-      function parseAgentPlanResponse(response) {
+      function parseAgentJsonObject(response, requiredArrays, errorMessage) {
         const fencedJson = response.match(/```json\s*([\s\S]*?)```/i);
-        const source = (fencedJson ? fencedJson[1] : response).trim();
-        let result;
-        try {
-          result = JSON.parse(source);
-        } catch {
-          throw new Error('The agent could not return a valid implementation plan. Try again with a more specific request.');
+        const candidates = fencedJson ? [fencedJson[1].trim(), response.trim()] : [response.trim()];
+        const parseCandidate = (source) => {
+          try {
+            const result = JSON.parse(source);
+            return result && typeof result === 'object' && !Array.isArray(result)
+              && requiredArrays.every((property) => Array.isArray(result[property]))
+              ? result
+              : null;
+          } catch {
+            return null;
+          }
+        };
+        for (const candidate of candidates) {
+          const result = parseCandidate(candidate);
+          if (result) return result;
         }
-        if (!result || !Array.isArray(result.steps) || !Array.isArray(result.files)) {
-          throw new Error('The agent returned an incomplete implementation plan. Try again with a more specific request.');
+
+        for (const candidate of candidates) {
+          let depth = 0;
+          let start = -1;
+          let inString = false;
+          let escaped = false;
+          for (let index = 0; index < candidate.length; index += 1) {
+            const character = candidate[index];
+            if (inString) {
+              if (escaped) escaped = false;
+              else if (character === '\\') escaped = true;
+              else if (character === '"') inString = false;
+              continue;
+            }
+            if (character === '"') {
+              inString = true;
+            } else if (character === '{') {
+              if (depth === 0) start = index;
+              depth += 1;
+            } else if (character === '}' && depth > 0) {
+              depth -= 1;
+              if (depth === 0) {
+                const result = parseCandidate(candidate.slice(start, index + 1));
+                if (result) return result;
+              }
+            }
+          }
         }
+        throw new Error(errorMessage);
+      }
+
+      function parseAgentPlanResponse(response) {
+        const result = parseAgentJsonObject(
+          response,
+          ['steps', 'files'],
+          'The agent could not return a valid implementation plan. Try again with a more specific request.'
+        );
 
         const steps = result.steps
           .filter((step) => typeof step === 'string')
@@ -8833,15 +8921,12 @@
       }
 
       function parseProjectAgentResponse(response, baseFiles, { allowEmpty = false } = {}) {
-        const fencedJson = response.match(/```json\s*([\s\S]*?)```/i);
-        const source = (fencedJson ? fencedJson[1] : response).trim();
-        let result;
-        try {
-          result = JSON.parse(source);
-        } catch {
-          throw new Error('The agent returned incomplete project JSON. No files were applied or run; retry or request smaller files.');
-        }
-        if (!result || !Array.isArray(result.files) || (!allowEmpty && !result.files.length)) {
+        const result = parseAgentJsonObject(
+          response,
+          ['files'],
+          'The agent returned incomplete project JSON. No files were applied or run; retry or request smaller files.'
+        );
+        if (!allowEmpty && !result.files.length) {
           throw new Error('The agent returned no project files. Try a more specific request.');
         }
         if (result.files.length > MAX_PROJECT_FILE_COUNT) {
@@ -8969,7 +9054,7 @@
 
           const plan = parseAgentPlanResponse(planResponse);
           if (usesBuiltInAiStudio && plan.files.length > MAX_AGENT_BUILTIN_FILE_COUNT) {
-            throw new Error(`This plan needs ${plan.files.length + 3} built-in AI requests, exceeding the 10-request daily limit. No project files were changed; ask for a smaller scope or choose a bring-your-own-key provider.`);
+            throw new Error(`This plan needs ${plan.files.length + 2} built-in AI requests, exceeding the 10-request daily limit. No project files were changed; ask for a smaller scope or choose a bring-your-own-key provider.`);
           }
           const visiblePlan = plan.visualDirection
             ? [`Visual direction: ${plan.visualDirection}`, ...plan.steps]
@@ -9162,7 +9247,13 @@
               const runtimePaths = new Set(runtimeDebugScope.map(({ path }) => path));
               const oversizedRuntimeFile = runtimeDebugScope.find(({ path, content }) => path.length + content.length > MAX_AGENT_PROJECT_SIZE);
 
-              if (!runtimeDebugScope.length) {
+              const hasActionablePreviewIssue = previewReport.errors.length > 0
+                || previewReport.unlabeledControlCount > 0
+                || previewReport.pageWidth > previewReport.viewportWidth + 2;
+              if (!hasActionablePreviewIssue) {
+                runtimeDebugSummary = 'No runtime issues were detected; the extra AI review was skipped to keep builds fast.';
+                recordAgentBuildStep('Post-run review skipped: no actionable preview issues');
+              } else if (!runtimeDebugScope.length) {
                 runtimeReviewError = 'The project exceeded the post-run review context limit, so no files were available for the final review.';
                 runtimeDebugSummary = 'Post-run review could not run because the project exceeded the review context limit.';
                 recordAgentBuildStep('Post-run review skipped: context limit');
@@ -9463,6 +9554,40 @@
         messageLog.push(entry);
         renderHistory();
         scrollChatToBottom();
+      }
+
+      function createStreamingAssistantMessage() {
+        chatMessages.querySelector('.welcome-message')?.remove();
+        const messageShell = document.createElement('div');
+        messageShell.className = 'message-shell assistant';
+        const messageEl = document.createElement('div');
+        messageEl.className = 'message assistant typing';
+        const contentEl = document.createElement('span');
+        contentEl.className = 'message-content';
+        messageEl.appendChild(contentEl);
+        messageShell.appendChild(messageEl);
+        chatMessages.appendChild(messageShell);
+        let streamedContent = '';
+
+        return {
+          append(chunk) {
+            streamedContent += chunk;
+            contentEl.textContent = streamedContent;
+            scrollChatToBottom();
+          },
+          getContent() {
+            return streamedContent;
+          },
+          finish(content) {
+            const displayContent = cleanAssistantText(content || streamedContent);
+            messageEl.classList.remove('typing');
+            renderAssistantContent(contentEl, displayContent);
+            addAssistantActions(messageShell);
+            messageLog.push({ role: 'assistant', content: displayContent, feedback: null });
+            renderHistory();
+            scrollChatToBottom();
+          }
+        };
       }
 
       function prepareImageForGroq(file) {
@@ -9847,7 +9972,7 @@
         return searchWeb(message);
       }
 
-      async function createLocalReply(message) {
+      async function createLocalReply(message, requestOptions = {}) {
         const aboutReply = getAboutReply(message);
         if (aboutReply) return aboutReply;
 
@@ -9861,7 +9986,7 @@
         }
 
         try {
-          const groqReply = await getGroqReply(message);
+          const groqReply = await getGroqReply(message, '', requestOptions);
           if (groqReply) {
             return groqReply;
           }
@@ -10942,6 +11067,9 @@
 
         let reply;
         let generatedImageDataUrl = '';
+        const streamingAssistant = !attachedImage && imagePrompt === null && replyModeToggle?.checked
+          ? createStreamingAssistantMessage()
+          : null;
         try {
           if (imagePrompt !== null) {
             generatedImageDataUrl = await generateImageFromPrompt(imagePrompt);
@@ -10949,12 +11077,22 @@
           } else {
             reply = attachedImage
               ? await recognizeImage(attachedImage, userMessage)
-              : await createLocalReply(userMessage);
+              : await createLocalReply(userMessage, streamingAssistant
+                ? { onChunk: streamingAssistant.append }
+                : {});
           }
         } catch (error) {
           reply = `I could not complete that request. ${error.message || 'Please check your internet connection and try again.'}`;
         }
-        addTypingMessage(reply, generatedImageDataUrl, imagePrompt || '');
+        if (streamingAssistant) {
+          const partialReply = streamingAssistant.getContent();
+          if (partialReply && reply.startsWith('Groq request failed:')) {
+            reply = `${partialReply}\n\n${reply}`;
+          }
+          streamingAssistant.finish(reply);
+        } else {
+          addTypingMessage(reply, generatedImageDataUrl, imagePrompt || '');
+        }
         speakReply(reply);
         submitButton.disabled = false;
         submitButton.setAttribute('aria-label', 'Send message');
