@@ -1,6 +1,9 @@
 const MAX_CHAT_BYTES = 750000;
 const MAX_SAVED_CHATS = 1000;
 const MAX_IMAGE_DATA_URL_LENGTH = 160000;
+const MAX_AI_STUDIO_REQUESTS_PER_DAY = 10;
+const MAX_AI_STUDIO_COMPLETION_TOKENS = 4096;
+const MAX_AI_STUDIO_REQUEST_BYTES = 300000;
 const CLERK_JWKS_CACHE_MS = 60 * 60 * 1000;
 const clerkJwksCache = new Map();
 
@@ -310,6 +313,113 @@ async function handleGroq(request, env, corsHeaders) {
   return jsonResponse(data, groqResponse.status, corsHeaders);
 }
 
+async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) {
+  if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
+  if (!env.CHAT_HISTORY) return errorResponse('Cloudflare D1 binding CHAT_HISTORY is not configured.', 503, corsHeaders);
+
+  const session = getBearerToken(request) && env.CLERK_ISSUER
+    ? await getClerkSession(request, env, allowedOrigins)
+    : null;
+
+  const groqApiKey = env.GROQ_API_KEY || env.Groq_Api_key;
+  if (!groqApiKey) return errorResponse('GROQ_API_KEY is not configured on the Worker.', 503, corsHeaders);
+
+  const contentLength = Number(request.headers.get('Content-Length') || 0);
+  if (contentLength > MAX_AI_STUDIO_REQUEST_BYTES) {
+    return errorResponse('This AI Studio request is too large. Reduce the project context and try again.', 413, corsHeaders);
+  }
+  const body = await readJson(request);
+  if (!body || !Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) {
+    return errorResponse('A valid AI Studio request with messages is required.', 400, corsHeaders);
+  }
+  if (new TextEncoder().encode(JSON.stringify(body)).length > MAX_AI_STUDIO_REQUEST_BYTES ||
+      body.messages.some((message) => !message || !['system', 'user', 'assistant'].includes(message.role) ||
+        typeof message.content !== 'string' || message.content.length > MAX_AI_STUDIO_REQUEST_BYTES)) {
+    return errorResponse('The AI Studio request contains invalid or oversized messages.', 400, corsHeaders);
+  }
+
+  const usageDate = new Date().toISOString().slice(0, 10);
+  let usage;
+  if (session) {
+    usage = await env.CHAT_HISTORY.prepare(
+      'INSERT INTO ai_studio_daily_usage (user_id, usage_date, request_count) VALUES (?, ?, 1) ' +
+      'ON CONFLICT(user_id) DO UPDATE SET ' +
+      'usage_date = excluded.usage_date, ' +
+      'request_count = CASE WHEN ai_studio_daily_usage.usage_date = excluded.usage_date ' +
+      'THEN ai_studio_daily_usage.request_count + 1 ELSE 1 END ' +
+      'WHERE ai_studio_daily_usage.usage_date <> excluded.usage_date ' +
+      'OR ai_studio_daily_usage.request_count < ? RETURNING request_count'
+    ).bind(session.user_id, usageDate, MAX_AI_STUDIO_REQUESTS_PER_DAY).first();
+  } else {
+    const ipAddress = request.headers.get('CF-Connecting-IP');
+    if (typeof env.AI_STUDIO_IP_HASH_SECRET !== 'string' || env.AI_STUDIO_IP_HASH_SECRET.length < 32) {
+      return errorResponse('Guest AI Studio is not configured. Set AI_STUDIO_IP_HASH_SECRET on the Worker.', 503, corsHeaders);
+    }
+    if (!ipAddress) {
+      return errorResponse('The Worker could not determine your network address for the guest usage limit.', 503, corsHeaders);
+    }
+    const hashKey = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(env.AI_STUDIO_IP_HASH_SECRET),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const ipSignature = new Uint8Array(await crypto.subtle.sign(
+      'HMAC',
+      hashKey,
+      new TextEncoder().encode(ipAddress)
+    ));
+    const ipHash = Array.from(ipSignature, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    await env.CHAT_HISTORY.prepare(
+      'DELETE FROM ai_studio_anonymous_daily_usage WHERE usage_date < ?'
+    ).bind(usageDate).run();
+    usage = await env.CHAT_HISTORY.prepare(
+      'INSERT INTO ai_studio_anonymous_daily_usage (ip_hash, usage_date, request_count) VALUES (?, ?, 1) ' +
+      'ON CONFLICT(ip_hash) DO UPDATE SET ' +
+      'usage_date = excluded.usage_date, ' +
+      'request_count = CASE WHEN ai_studio_anonymous_daily_usage.usage_date = excluded.usage_date ' +
+      'THEN ai_studio_anonymous_daily_usage.request_count + 1 ELSE 1 END ' +
+      'WHERE ai_studio_anonymous_daily_usage.usage_date <> excluded.usage_date ' +
+      'OR ai_studio_anonymous_daily_usage.request_count < ? RETURNING request_count'
+    ).bind(ipHash, usageDate, MAX_AI_STUDIO_REQUESTS_PER_DAY).first();
+  }
+  if (!usage) {
+    return errorResponse(
+      session
+        ? "You've reached today's 10 built-in AI Studio requests for this account. Your limit resets at midnight UTC. You can still use an AI Studio provider with your own API key."
+        : "You've reached today's 10 built-in AI Studio requests for this network. Your limit resets at midnight UTC. You can sign in to use your account's separate limit or choose a provider with your own API key.",
+      429,
+      corsHeaders
+    );
+  }
+
+  const temperature = typeof body.temperature === 'number' && Number.isFinite(body.temperature)
+    ? Math.max(0, Math.min(2, body.temperature))
+    : 0.2;
+  const groqRequestBody = {
+    model: 'openai/gpt-oss-20b',
+    messages: body.messages,
+    temperature,
+    max_completion_tokens: MAX_AI_STUDIO_COMPLETION_TOKENS
+  };
+  if (body.response_format?.type === 'json_object') {
+    groqRequestBody.response_format = { type: 'json_object' };
+  }
+
+  const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${groqApiKey}`
+    },
+    body: JSON.stringify(groqRequestBody)
+  });
+  const data = await groqResponse.json();
+  return jsonResponse(data, groqResponse.status, corsHeaders);
+}
+
 async function handleImageGeneration(request, env, corsHeaders) {
   if (!env.AI) {
     return errorResponse('Workers AI binding AI is not configured. Add the AI binding to the Worker and deploy it.', 503, corsHeaders);
@@ -368,6 +478,9 @@ export default {
       if (url.pathname === '/api/images/generate') {
         if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
         return await handleImageGeneration(request, env, corsHeaders);
+      }
+      if (url.pathname === '/api/ai-studio') {
+        return await handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins);
       }
       if (url.pathname === '/api/account') {
         return await handleAccount(request, env, corsHeaders, allowedOrigins);

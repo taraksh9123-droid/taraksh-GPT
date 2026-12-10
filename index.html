@@ -11,8 +11,11 @@
     <meta name="category" content="AI assistant, productivity, education, coding" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="googlebot" content="index, follow" />
-    <meta name="theme-color" content="#060d1d" />
+    <meta name="theme-color" content="#141413" />
     <link rel="canonical" href="https://taraksh9123-droid.github.io/taraksh-GPT/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Taraksh GPT | AI Chatbot &amp; AI Studio" />
     <meta property="og:description" content="Chat, search the web, understand images, use voice, code, calculate, check weather, and save conversations with Taraksh GPT." />
@@ -90,8 +93,6 @@
           radial-gradient(circle at 88% 86%, rgba(255, 123, 198, 0.12), transparent 22rem),
           linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 45%, #091827 100%);
         color: var(--text);
-        -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
         transition: background 0.25s ease, color 0.25s ease;
       }
 
@@ -1421,6 +1422,10 @@
         gap: 8px;
       }
 
+      .ai-studio-key-actions[hidden] {
+        display: none;
+      }
+
       .ai-studio-key-actions input {
         min-width: 0;
         width: 100%;
@@ -2250,7 +2255,6 @@
         place-items: center;
         padding: 16px;
         background: rgba(3, 8, 18, 0.82);
-        backdrop-filter: blur(10px);
       }
 
       .auth-backdrop[hidden] { display: none; }
@@ -3567,7 +3571,7 @@
         body > .export-print-view {
           display: block !important;
           color: #111827;
-          font: 11pt/1.55 Arial, sans-serif;
+          font: 11pt/1.55 "Instrument Sans", sans-serif;
         }
 
         .export-print-view h1 {
@@ -4654,7 +4658,6 @@
         border-radius: 22px;
         background: linear-gradient(145deg, rgba(25, 28, 35, 0.94), rgba(18, 20, 26, 0.9));
         box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.045);
-        backdrop-filter: blur(14px);
       }
 
       .preview-empty-mark {
@@ -5079,6 +5082,512 @@
           white-space: nowrap;
         }
       }
+
+      :root {
+        --bg: #141413;
+        --bg-secondary: #141413;
+        --panel: #1c1b19;
+        --panel-soft: #1c1b19;
+        --panel-strong: #1c1b19;
+        --primary: #d97745;
+        --primary-strong: #d97745;
+        --secondary: #9c978d;
+        --tertiary: #9c978d;
+        --warm: #9c978d;
+        --success: #9c978d;
+        --text: #ece9e2;
+        --muted: #9c978d;
+        --border: #2e2c28;
+        --user: #1c1b19;
+        --assistant: transparent;
+        --shadow: none;
+        --glow: transparent;
+        --glow-secondary: transparent;
+      }
+
+      body.light-mode {
+        --bg: #faf9f5;
+        --bg-secondary: #faf9f5;
+        --panel: #ffffff;
+        --panel-soft: #ffffff;
+        --panel-strong: #ffffff;
+        --primary: #d97745;
+        --primary-strong: #d97745;
+        --secondary: #77736b;
+        --tertiary: #77736b;
+        --warm: #77736b;
+        --success: #77736b;
+        --text: #1f1e1b;
+        --muted: #77736b;
+        --border: #e7e4dc;
+        --user: #f0eee8;
+        --assistant: transparent;
+        --shadow: none;
+        --glow: transparent;
+        --glow-secondary: transparent;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        backdrop-filter: none !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        transition: none !important;
+      }
+
+      :hover {
+        transform: none !important;
+      }
+
+      body,
+      button,
+      input,
+      select,
+      textarea {
+        font-family: "Instrument Sans", sans-serif;
+      }
+
+      body,
+      body.light-mode {
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: auto;
+        text-rendering: auto;
+        transition: none;
+      }
+
+      body::before,
+      .topbar,
+      .chat-shell,
+      .app-shell,
+      .workspace,
+      .workspace > .panel,
+      .workspace > #chatPanel.active,
+      .chat-container,
+      .chat-messages,
+      .code-panel,
+      .settings-panel,
+      .calculator-panel,
+      .history-panel {
+        background: var(--bg);
+      }
+
+      .app-shell,
+      .chat-shell,
+      .app-sidebar,
+      .workspace,
+      .settings-panel,
+      .code-panel,
+      .calculator-panel,
+      .history-panel {
+        color: var(--text);
+      }
+
+      .app-sidebar,
+      body.light-mode .app-sidebar {
+        border-color: var(--border);
+        background: var(--panel);
+      }
+
+      .sidebar-brand .app-logo {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--muted);
+        transform: none;
+      }
+
+      .brand-wordmark {
+        background: none;
+        color: var(--text);
+        font-family: "Instrument Sans", sans-serif;
+        font-weight: 600;
+        letter-spacing: normal;
+        text-shadow: none;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      .sidebar-brand,
+      .tab-btn,
+      .new-chat-btn,
+      .quick-start-btn strong,
+      .quick-start-btn span {
+        letter-spacing: normal;
+      }
+
+      .tab-btn,
+      .new-chat-btn {
+        font-size: 16px;
+      }
+
+      .sidebar-brand > span {
+        font-weight: 500;
+      }
+
+      h1,
+      h2,
+      .settings-header h2,
+      .agent-sidebar-header h3 {
+        font-family: "Instrument Serif", serif;
+        font-weight: 400;
+        letter-spacing: 0;
+        color: var(--text);
+        text-shadow: none;
+      }
+
+      h1 {
+        font-size: 48px;
+        line-height: 1.08;
+      }
+
+      h1::after,
+      .settings-header::after {
+        display: none;
+      }
+
+      .settings-header h2 {
+        background: none;
+        font-size: 40px;
+        line-height: 1.12;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      .settings-header::before {
+        color: var(--muted);
+        font-family: "Instrument Sans", sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .chat-messages {
+        width: 100%;
+        max-width: none;
+        align-items: center;
+        gap: 24px;
+        padding: clamp(24px, 5vh, 48px) 24px;
+        background: var(--bg);
+      }
+
+      .empty-chat-state,
+      .chat-messages .welcome-message {
+        width: min(100%, 700px);
+      }
+
+      .empty-chat-state {
+        gap: 24px;
+      }
+
+      .empty-chat-state::before {
+        margin: 0 0 8px;
+        background: none;
+        color: var(--text);
+        font-family: "Instrument Serif", serif;
+        font-size: 48px;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.08;
+        text-align: center;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      .quick-start-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .quick-start-btn {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: center;
+        gap: 16px;
+        min-height: 48px;
+        padding: 8px 0;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        background: transparent;
+        text-align: left;
+        transform: none;
+      }
+
+      .quick-start-btn:hover,
+      .quick-start-btn:focus-visible {
+        border-color: var(--border);
+        background: var(--panel);
+        transform: none;
+      }
+
+      .quick-start-btn strong {
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .quick-start-btn span {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.6;
+        text-align: right;
+      }
+
+      .message-shell {
+        width: min(100%, 700px);
+        max-width: 700px;
+      }
+
+      .message-shell.user {
+        width: auto;
+        max-width: min(82%, 700px);
+      }
+
+      .message.assistant {
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      .message.user {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      .chat-form {
+        width: min(calc(100% - 48px), 780px);
+        max-width: 780px;
+        margin: 8px auto 24px;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+      }
+
+      .chat-input-row,
+      .chat-input-row:focus-within {
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .chat-input-row:focus-within {
+        outline: 1px solid var(--border);
+      }
+
+      #messageInput {
+        color: var(--text);
+        font-size: 16px;
+      }
+
+      #messageInput::placeholder {
+        color: var(--muted);
+      }
+
+      .send-btn,
+      body.light-mode .send-btn {
+        border: 0;
+        border-radius: 8px;
+        background: #d97745;
+        color: #ffffff;
+        box-shadow: none;
+      }
+
+      .tab-btn,
+      .tab-btn:hover,
+      .tab-btn.active {
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        box-shadow: none;
+        transform: none;
+      }
+
+      .tab-btn:hover {
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .tab-btn.active,
+      body.light-mode .tab-btn.active {
+        background: #d97745;
+        color: #ffffff;
+      }
+
+      .new-chat-btn,
+      .secondary-btn,
+      .voice-btn,
+      .attach-btn,
+      .calc-btn,
+      .settings-box,
+      .settings-account,
+      .account-panel,
+      .auth-card,
+      .agent-prompt,
+      .agent-message,
+      .code-toolbar,
+      .code-main-header,
+      .code-sidebar,
+      .code-activity-bar,
+      .code-editor-stack,
+      .project-tabs,
+      .code-output-panel,
+      .code-output-panel #codeOutput,
+      .calculator,
+      .history-stat,
+      .ai-studio-key-panel {
+        border-color: var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      .settings-box,
+      .settings-account,
+      .chat-form,
+      .quick-start-btn,
+      .new-chat-btn,
+      .secondary-btn,
+      .voice-btn,
+      .attach-btn {
+        box-shadow: none;
+      }
+
+      .new-chat-btn:hover,
+      .secondary-btn:hover,
+      .agent-action:hover {
+        border-color: var(--border);
+        background: var(--panel);
+      }
+
+      .muted,
+      .settings-header p,
+      .sidebar-history-heading,
+      .account-status,
+      .agent-progress p,
+      .agent-activity-note,
+      .agent-message-meta,
+      .quick-start-btn span {
+        color: var(--muted);
+      }
+
+      pre,
+      code,
+      kbd,
+      samp,
+      #codeEditor,
+      #codeOutput,
+      .monaco-editor,
+      .monaco-editor * {
+        font-family: "JetBrains Mono", monospace !important;
+      }
+
+      body.light-mode,
+      body.light-mode .app-shell,
+      body.light-mode .chat-shell,
+      body.light-mode .app-sidebar,
+      body.light-mode .workspace,
+      body.light-mode .workspace > .panel,
+      body.light-mode .chat-messages,
+      body.light-mode .settings-panel,
+      body.light-mode .code-panel,
+      body.light-mode .calculator-panel,
+      body.light-mode .history-panel {
+        background: #faf9f5;
+        color: #1f1e1b;
+      }
+
+      body.light-mode .settings-box,
+      body.light-mode .settings-account,
+      body.light-mode .account-panel,
+      body.light-mode .auth-card,
+      body.light-mode .agent-prompt,
+      body.light-mode .agent-message,
+      body.light-mode .code-toolbar,
+      body.light-mode .code-main-header,
+      body.light-mode .code-sidebar,
+      body.light-mode .code-activity-bar,
+      body.light-mode .code-editor-stack,
+      body.light-mode .project-tabs,
+      body.light-mode .code-output-panel,
+      body.light-mode .code-output-panel #codeOutput,
+      body.light-mode .calculator,
+      body.light-mode .history-stat,
+      body.light-mode .ai-studio-key-panel,
+      body.light-mode .chat-form,
+      body.light-mode .chat-input-row,
+      body.light-mode input,
+      body.light-mode textarea,
+      body.light-mode select {
+        border-color: var(--border);
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      body.light-mode .quick-start-btn {
+        border-color: var(--border);
+        background: transparent;
+      }
+
+      body.light-mode .quick-start-btn:hover,
+      body.light-mode .quick-start-btn:focus-visible {
+        background: #f0eee8;
+      }
+
+      body.light-mode .message.user,
+      body.light-mode .agent-message.user {
+        border-color: #e7e4dc;
+        background: #f0eee8;
+        color: #1f1e1b;
+      }
+
+      body.light-mode .message.assistant,
+      body.light-mode .agent-conversation {
+        background: transparent;
+        color: #1f1e1b;
+      }
+
+      @media (max-width: 700px) {
+        h1,
+        .empty-chat-state::before {
+          font-size: 34px;
+        }
+
+        .settings-header h2 {
+          font-size: 34px;
+        }
+
+        .quick-start-btn {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 2px;
+          padding: 8px 0;
+        }
+
+        .quick-start-btn span {
+          text-align: left;
+        }
+
+        .chat-messages {
+          padding: 24px 16px;
+        }
+
+        .message-shell.user {
+          max-width: 92%;
+        }
+      }
     </style>
   </head>
   <body>
@@ -5100,26 +5609,15 @@
         <aside id="appSidebar" class="app-sidebar" aria-label="Main navigation">
           <div class="sidebar-brand">
             <svg class="app-logo" viewBox="0 0 40 40" fill="none" aria-label="Taraksh GPT logo" role="img">
-              <defs>
-                <linearGradient id="brandBot" x1="8" y1="9" x2="31" y2="32" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#67E8F9"></stop>
-                  <stop offset="0.55" stop-color="#38BDF8"></stop>
-                  <stop offset="1" stop-color="#A78BFA"></stop>
-                </linearGradient>
-                <linearGradient id="brandFace" x1="13" y1="15" x2="27" y2="28" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#17233D"></stop>
-                  <stop offset="1" stop-color="#11152B"></stop>
-                </linearGradient>
-              </defs>
-              <path d="M8.2 19.8c0-6.1 4.8-11 10.8-11h2c6 0 10.8 4.9 10.8 11v5.1c0 3.2-2.6 5.8-5.8 5.8H14c-3.2 0-5.8-2.6-5.8-5.8v-5.1Z" fill="url(#brandBot)"></path>
-              <path d="M13 20c0-3.9 3.1-7 7-7s7 3.1 7 7v2.7c0 2.4-1.9 4.3-4.3 4.3h-5.4c-2.4 0-4.3-1.9-4.3-4.3V20Z" fill="url(#brandFace)"></path>
-              <path d="M20 8.5V6" stroke="#A5F3FC" stroke-width="1.8" stroke-linecap="round"></path>
-              <circle cx="20" cy="5.2" r="1.7" fill="#A5F3FC"></circle>
-              <circle cx="17.3" cy="20.2" r="1.35" fill="#67E8F9"></circle>
-              <circle cx="22.7" cy="20.2" r="1.35" fill="#67E8F9"></circle>
-              <path d="M17.3 24h5.4" stroke="#C4B5FD" stroke-width="1.5" stroke-linecap="round"></path>
-              <path d="m31.8 8 .8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z" fill="#FDE68A"></path>
-              <circle cx="7" cy="12" r="1" fill="#A5F3FC" opacity=".8"></circle>
+              <path d="M8.2 19.8c0-6.1 4.8-11 10.8-11h2c6 0 10.8 4.9 10.8 11v5.1c0 3.2-2.6 5.8-5.8 5.8H14c-3.2 0-5.8-2.6-5.8-5.8v-5.1Z" fill="#9c978d"></path>
+              <path d="M13 20c0-3.9 3.1-7 7-7s7 3.1 7 7v2.7c0 2.4-1.9 4.3-4.3 4.3h-5.4c-2.4 0-4.3-1.9-4.3-4.3V20Z" fill="#141413"></path>
+              <path d="M20 8.5V6" stroke="#9c978d" stroke-width="1.8" stroke-linecap="round"></path>
+              <circle cx="20" cy="5.2" r="1.7" fill="#9c978d"></circle>
+              <circle cx="17.3" cy="20.2" r="1.35" fill="#9c978d"></circle>
+              <circle cx="22.7" cy="20.2" r="1.35" fill="#9c978d"></circle>
+              <path d="M17.3 24h5.4" stroke="#9c978d" stroke-width="1.5" stroke-linecap="round"></path>
+              <path d="m31.8 8 .8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z" fill="#9c978d"></path>
+              <circle cx="7" cy="12" r="1" fill="#9c978d" opacity=".8"></circle>
             </svg>
             <span class="brand-wordmark">Taraksh GPT</span>
             <button id="sidebarToggleButton" class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-controls="appSidebar" aria-expanded="true" title="Collapse sidebar">
@@ -5484,18 +5982,19 @@
             <div class="ai-studio-provider-row">
               <label class="label-text" for="aiStudioProviderSelect">AI Studio provider</label>
               <select id="aiStudioProviderSelect" aria-label="Choose AI Studio provider">
+                <option value="builtin">Taraksh GPT (built in)</option>
                 <option value="openrouter">OpenRouter</option>
                 <option value="gemini">Gemini</option>
                 <option value="groq">Groq</option>
               </select>
-              <span id="openRouterKeyStatus" class="account-status" aria-live="polite">Not configured</span>
+              <span id="openRouterKeyStatus" class="account-status" aria-live="polite">No sign-in · 10/day</span>
             </div>
             <div class="ai-studio-key-actions">
               <input id="openRouterApiKey" type="password" autocomplete="off" placeholder="sk-or-v1-..." aria-describedby="openRouterKeyHelp" />
               <button id="saveOpenRouterKeyButton" class="secondary-btn" type="button">Save</button>
               <button id="clearOpenRouterKeyButton" class="secondary-btn danger-btn" type="button">Clear</button>
             </div>
-            <p id="openRouterKeyHelp" class="extension-notice">BYOK for AI Studio only. Your selected provider key is stored in this browser and sent directly to that provider. Smart chat remains unchanged.</p>
+            <p id="openRouterKeyHelp" class="extension-notice">Built-in AI Studio works without sign-in and allows 10 requests per IP address per UTC day. Signed-in accounts have a separate 10-request daily limit. Smart chat remains unchanged.</p>
           </div>
           <div class="settings-box">
             <span class="label-text">Bold text</span>
@@ -5510,7 +6009,7 @@
               <label class="label-text" for="fontSelect">Font</label>
             </div>
             <select id="fontSelect">
-              <option value="Arial, Helvetica, sans-serif">Arial</option>
+              <option value="'Instrument Sans', sans-serif">Instrument Sans</option>
               <option value="Verdana, Geneva, sans-serif">Verdana</option>
               <option value="Georgia, serif">Georgia</option>
               <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
@@ -5518,7 +6017,7 @@
           </div>
           <div class="settings-box">
             <label class="label-text" for="accentColor">Accent color</label>
-            <input id="accentColor" type="color" value="#a855f7" aria-label="Choose accent color" />
+            <input id="accentColor" type="color" value="#d97745" aria-label="Choose accent color" />
           </div>
           <div class="settings-box">
             <label class="label-text" for="messageSizeRange">Message size</label>
@@ -5774,6 +6273,7 @@
       const MAX_PROJECT_TOTAL_SIZE = 25 * 1024 * 1024;
       const MAX_AGENT_PROJECT_SIZE = 250000;
       const MAX_AGENT_COMPLETION_TOKENS = 99999;
+      const AI_STUDIO_PROVIDER_STORAGE_KEY = 'chatbot-ai-studio-provider-v2';
       const JSZIP_VERSION = '3.10.1';
       const projectFiles = new Map();
       let pendingAgentChanges = null;
@@ -6727,18 +7227,42 @@
         }
       }
 
-      async function accountRequest(path, options = {}) {
+      async function accountRequest(path, options = {}, allowAnonymous = false) {
         const proxyUrl = getGroqProxyUrl();
         if (!proxyUrl) throw new Error('The Cloudflare Worker URL is not configured.');
         const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-        const token = await clerk?.session?.getToken();
-        if (!token) throw new Error('Your Clerk session has expired. Sign in again to sync history.');
-        headers.Authorization = `Bearer ${token}`;
-        const response = await fetch(`${proxyUrl}${path}`, {
-          ...options,
-          headers
-        });
-        const data = await response.json();
+        const token = allowAnonymous && !accountSession?.user
+          ? null
+          : await clerk?.session?.getToken();
+        if (!token && !allowAnonymous) {
+          throw new Error('Your Clerk session has expired. Sign in again to sync history.');
+        }
+        if (token) headers.Authorization = `Bearer ${token}`;
+        let response;
+        try {
+          response = await fetch(`${proxyUrl}${path}`, {
+            ...options,
+            headers
+          });
+        } catch (error) {
+          if (error instanceof TypeError) {
+            throw new Error('Could not reach the Cloudflare Worker. Open the published site configured in ALLOWED_ORIGIN and try again.');
+          }
+          throw error;
+        }
+        const responseText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          if (!response.ok && response.status === 403) {
+            throw new Error('The Cloudflare Worker rejected this page origin. Open the published HTTPS site configured in ALLOWED_ORIGIN; local file pages are not allowed.');
+          }
+          if (!response.ok) {
+            throw new Error(`The Cloudflare Worker returned an unreadable error (HTTP ${response.status}).`);
+          }
+          throw new Error('The Cloudflare Worker returned an invalid response.');
+        }
         if (!response.ok) throw new Error(data.error?.message || 'The account service could not complete the request.');
         return data;
       }
@@ -6938,15 +7462,19 @@
         return requestOptions.cleanResponse === false ? rawReply : cleanAssistantText(rawReply);
       }
 
-      async function getOpenRouterReply(message, requestOptions = {}) {
-        const provider = localStorage.getItem('chatbot-ai-studio-provider') || 'openrouter';
+      async function getOpenRouterReply(message, optionsOrImageDataUrl = {}, legacyRequestOptions = {}) {
+        const requestOptions = optionsOrImageDataUrl && typeof optionsOrImageDataUrl === 'object'
+          ? optionsOrImageDataUrl
+          : legacyRequestOptions;
+        const savedProvider = localStorage.getItem(AI_STUDIO_PROVIDER_STORAGE_KEY) || 'builtin';
+        const provider = ['builtin', 'openrouter', 'gemini', 'groq'].includes(savedProvider) ? savedProvider : 'builtin';
         const providerKeyNames = {
           openrouter: 'chatbot-openrouter-api-key',
           gemini: 'chatbot-ai-studio-gemini-key',
           groq: 'chatbot-ai-studio-groq-key'
         };
-        const apiKey = localStorage.getItem(providerKeyNames[provider]) || '';
-        if (!apiKey) {
+        const apiKey = provider === 'builtin' ? '' : localStorage.getItem(providerKeyNames[provider]) || '';
+        if (provider !== 'builtin' && !apiKey) {
           throw new Error(`Add your ${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} API key in Settings before using AI Studio.`);
         }
 
@@ -6965,95 +7493,109 @@
           ...recentConversation,
           { role: 'user', content: message }
         ];
-        let endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-        let headers = {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-          'HTTP-Referer': window.location.origin,
-          'X-Title': 'Taraksh GPT AI Studio'
-        };
-        let requestBody;
-        if (provider === 'gemini') {
-          endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
-          headers = {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          };
-          requestBody = JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [
-              ...recentConversation.map((entry) => ({
-                role: entry.role === 'assistant' ? 'model' : 'user',
-                parts: [{ text: entry.content }]
-              })),
-              { role: 'user', parts: [{ text: typeof message === 'string' ? message : String(message) }] }
-            ],
-            generationConfig: {
-              temperature: requestOptions.temperature ?? 0.2,
-              maxOutputTokens: requestOptions.maxTokens ?? 4096
-            }
-          });
-        } else if (provider === 'groq') {
-          endpoint = 'https://api.groq.com/openai/v1/chat/completions';
-          headers = {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          };
-          requestBody = JSON.stringify({
-            model: 'openai/gpt-oss-20b',
-            messages,
-            temperature: requestOptions.temperature ?? 0.2,
-            max_completion_tokens: requestOptions.maxTokens ?? 4096
-          });
-        } else {
-          requestBody = JSON.stringify({
-            model: 'deepseek/deepseek-v4.1-flash-1017',
-            messages,
-            temperature: requestOptions.temperature ?? 0.2,
-            max_tokens: requestOptions.maxTokens ?? 4096,
-            ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
-          });
-        }
-        const maxRetries = 3;
-        let response;
-        for (let attempt = 0; ; attempt += 1) {
-          response = await fetch(endpoint, {
+        let data;
+        if (provider === 'builtin') {
+          if (!getGroqProxyUrl()) throw new Error('The Cloudflare Worker URL is not configured.');
+          data = await accountRequest('/api/ai-studio', {
             method: 'POST',
-            headers,
-            body: requestBody
-          });
-          const canRetry = response.status === 429 || [500, 502, 503, 504].includes(response.status);
-          if (!canRetry || attempt >= maxRetries) break;
-
-          const retryAfter = response.headers.get('Retry-After') || '';
-          const retryAfterSeconds = retryAfter ? Number(retryAfter) : Number.NaN;
-          const retryAfterDate = retryAfter && !Number.isFinite(retryAfterSeconds)
-            ? Date.parse(retryAfter)
-            : Number.NaN;
-          const retryDelay = Number.isFinite(retryAfterSeconds)
-            ? Math.max(1000, retryAfterSeconds * 1000)
-            : Number.isFinite(retryAfterDate)
-              ? Math.max(1000, retryAfterDate - Date.now())
-              : [15000, 30000, 60000][Math.min(attempt, 2)];
-          const waitMs = Math.min(retryDelay, 120000);
-          const waitSeconds = Math.ceil(waitMs / 1000);
-          const waitMessage = `OpenRouter is busy. Waiting ${waitSeconds} seconds before retrying; incomplete files will not be applied or run.`;
-          if (buildProjectButton?.classList.contains('is-loading')) {
-            setAgentProgress('working', 'Waiting for OpenRouter', waitMessage);
-          } else if (codeOutput) {
-            codeOutput.textContent = waitMessage;
-            resizeCodeOutput();
+            body: JSON.stringify({
+              messages,
+              temperature: requestOptions.temperature ?? 0.2,
+              max_tokens: Math.min(requestOptions.maxTokens ?? 4096, 4096),
+              ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
+            })
+          }, true);
+        } else {
+          let endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+          let headers = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'Taraksh GPT AI Studio'
+          };
+          let requestBody;
+          if (provider === 'gemini') {
+            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
+            headers = {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            };
+            requestBody = JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [
+                ...recentConversation.map((entry) => ({
+                  role: entry.role === 'assistant' ? 'model' : 'user',
+                  parts: [{ text: entry.content }]
+                })),
+                { role: 'user', parts: [{ text: typeof message === 'string' ? message : String(message) }] }
+              ],
+              generationConfig: {
+                temperature: requestOptions.temperature ?? 0.2,
+                maxOutputTokens: requestOptions.maxTokens ?? 4096
+              }
+            });
+          } else if (provider === 'groq') {
+            endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+            headers = {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            };
+            requestBody = JSON.stringify({
+              model: 'openai/gpt-oss-20b',
+              messages,
+              temperature: requestOptions.temperature ?? 0.2,
+              max_completion_tokens: requestOptions.maxTokens ?? 4096
+            });
+          } else {
+            requestBody = JSON.stringify({
+              model: 'deepseek/deepseek-v4.1-flash-1017',
+              messages,
+              temperature: requestOptions.temperature ?? 0.2,
+              max_tokens: requestOptions.maxTokens ?? 4096,
+              ...(requestOptions.responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {})
+            });
           }
-          await new Promise((resolve) => window.setTimeout(resolve, waitMs));
-        }
+          const maxRetries = 3;
+          let response;
+          for (let attempt = 0; ; attempt += 1) {
+            response = await fetch(endpoint, {
+              method: 'POST',
+              headers,
+              body: requestBody
+            });
+            const canRetry = response.status === 429 || [500, 502, 503, 504].includes(response.status);
+            if (!canRetry || attempt >= maxRetries) break;
 
-        const data = await response.json();
-        if (!response.ok) {
-          const message = data.error?.message || `${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} did not respond.`;
-          if (/invalid|revoked|expired|api key|authentication/i.test(message)) {
-            throw new Error(`${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} rejected your API key. Check or replace the key in Settings.`);
+            const retryAfter = response.headers.get('Retry-After') || '';
+            const retryAfterSeconds = retryAfter ? Number(retryAfter) : Number.NaN;
+            const retryAfterDate = retryAfter && !Number.isFinite(retryAfterSeconds)
+              ? Date.parse(retryAfter)
+              : Number.NaN;
+            const retryDelay = Number.isFinite(retryAfterSeconds)
+              ? Math.max(1000, retryAfterSeconds * 1000)
+              : Number.isFinite(retryAfterDate)
+                ? Math.max(1000, retryAfterDate - Date.now())
+                : [15000, 30000, 60000][Math.min(attempt, 2)];
+            const waitMs = Math.min(retryDelay, 120000);
+            const waitSeconds = Math.ceil(waitMs / 1000);
+            const waitMessage = `OpenRouter is busy. Waiting ${waitSeconds} seconds before retrying; incomplete files will not be applied or run.`;
+            if (buildProjectButton?.classList.contains('is-loading')) {
+              setAgentProgress('working', 'Waiting for OpenRouter', waitMessage);
+            } else if (codeOutput) {
+              codeOutput.textContent = waitMessage;
+              resizeCodeOutput();
+            }
+            await new Promise((resolve) => window.setTimeout(resolve, waitMs));
           }
-          throw new Error(message);
+
+          data = await response.json();
+          if (!response.ok) {
+            const message = data.error?.message || `${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} did not respond.`;
+            if (/invalid|revoked|expired|api key|authentication/i.test(message)) {
+              throw new Error(`${provider === 'gemini' ? 'Gemini' : provider === 'groq' ? 'Groq' : 'OpenRouter'} rejected your API key. Check or replace the key in Settings.`);
+            }
+            throw new Error(message);
+          }
         }
 
         if (provider === 'gemini') {
@@ -7073,14 +7615,15 @@
         }
 
         const choice = data.choices?.[0];
+        const providerName = provider === 'builtin' ? 'Taraksh GPT' : provider === 'groq' ? 'Groq' : 'OpenRouter';
         if (choice?.finish_reason === 'length') {
-          throw new Error('OpenRouter reached its output limit. The incomplete response was not applied or run. Try a smaller request.');
+          throw new Error(`${providerName} reached its output limit. The incomplete response was not applied or run. Try a smaller request.`);
         }
         if (choice?.finish_reason === 'content_filter') {
-          throw new Error('OpenRouter stopped the response. No incomplete files were applied or run.');
+          throw new Error(`${providerName} stopped the response. No incomplete files were applied or run.`);
         }
         const rawReply = choice?.message?.content?.trim();
-        if (!rawReply) throw new Error('OpenRouter returned an empty response.');
+        if (!rawReply) throw new Error(`${providerName} returned an empty response.`);
         return requestOptions.cleanResponse === false ? rawReply : cleanAssistantText(rawReply);
       }
 
@@ -8176,7 +8719,7 @@
         }
 
         if (checkCodeButton) checkCodeButton.disabled = true;
-        codeOutput.textContent = 'OpenRouter is reviewing your code…';
+        codeOutput.textContent = 'AI Studio is reviewing your code…';
         resizeCodeOutput();
 
         try {
@@ -8188,13 +8731,13 @@
             code
           ].join('\n'), '', { includeRecentConversation: false, enableBrowserSearch: false });
           if (review) {
-            codeOutput.textContent = `OpenRouter code review:\n${review}`;
+            codeOutput.textContent = `AI Studio code review:\n${review}`;
             return;
           }
-          throw new Error('OpenRouter returned an empty review. Please try again.');
+          throw new Error('AI Studio returned an empty review. Please try again.');
         } catch (error) {
           const message = error.message || String(error);
-          codeOutput.textContent = `OpenRouter could not review the code.\n${message}`;
+          codeOutput.textContent = `AI Studio could not review the code.\n${message}`;
         } finally {
           if (checkCodeButton) checkCodeButton.disabled = false;
           resizeCodeOutput();
@@ -8247,7 +8790,7 @@
             maxTokens: MAX_AGENT_COMPLETION_TOKENS,
             cleanResponse: false
           });
-          if (!response) throw new Error('Add your OpenRouter API key in Settings before using AI Studio.');
+          if (!response) throw new Error('AI Studio returned an empty response.');
           const codeBlock = response.match(/```(?:[a-zA-Z0-9+#.-]+)?\s*\n([\s\S]*?)```/);
           const asksForCode = /\b(?:write|create|generate|implement|build|develop|fix|change|update|refactor|modify|rewrite|add|remove|replace)\b/i.test(instruction);
           if (asksForCode && codeBlock) {
@@ -8490,13 +9033,13 @@
               systemPrompt: 'You are a careful application-building agent. Return exactly one complete, accurate file at a time as valid JSON. Follow the requested stack and shared file plan.',
               cleanResponse: false
             });
-            if (!response) throw new Error(`OpenRouter returned no content for ${plannedFile.path}.`);
+            if (!response) throw new Error(`AI Studio returned no content for ${plannedFile.path}.`);
 
             const generatedBaseFiles = new Map(baseFiles);
             generatedFiles.forEach(({ path, content }) => generatedBaseFiles.set(path, content));
             const fileResult = parseProjectAgentResponse(response, generatedBaseFiles);
             if (fileResult.files.length !== 1 || fileResult.files[0].path !== plannedFile.path) {
-              throw new Error(`OpenRouter did not complete the planned file ${plannedFile.path}. No files were applied or run.`);
+              throw new Error(`AI Studio did not complete the planned file ${plannedFile.path}. No files were applied or run.`);
             }
             generatedFiles.push(fileResult.files[0]);
             if (fileResult.summary) generatedSummary = fileResult.summary;
@@ -8573,7 +9116,7 @@
               systemPrompt: 'You are a careful static code reviewer. Review only the target file and return complete corrected contents only when a real fix is needed.',
               cleanResponse: false
             });
-            if (!debugResponse) throw new Error(`OpenRouter returned no review for ${debugFile.path}. No files were applied or run.`);
+            if (!debugResponse) throw new Error(`AI Studio returned no review for ${debugFile.path}. No files were applied or run.`);
 
             const fileReview = parseProjectAgentResponse(debugResponse, proposedFiles, { allowEmpty: true });
             if (fileReview.files.some(({ path }) => path !== debugFile.path || !debugPaths.has(path))) {
@@ -8693,7 +9236,7 @@
                       systemPrompt: 'You are a careful post-run application debugger. Review only the target file against the supplied sandbox report and return complete focused fixes only for verified issues. Do not claim screenshot or interaction access.',
                       cleanResponse: false
                     });
-                    if (!runtimeDebugResponse) throw new Error(`OpenRouter returned no post-run review for ${runtimeFile.path}.`);
+                    if (!runtimeDebugResponse) throw new Error(`AI Studio returned no post-run review for ${runtimeFile.path}.`);
 
                     const fileReview = parseProjectAgentResponse(runtimeDebugResponse, runtimeBaseFiles, { allowEmpty: true });
                     if (fileReview.files.some(({ path }) => path !== runtimeFile.path)) {
@@ -9966,7 +10509,17 @@
 
       function updateOpenRouterKeyStatus() {
         if (!openRouterKeyStatus) return;
-        const provider = aiStudioProviderSelect?.value || 'openrouter';
+        const provider = aiStudioProviderSelect?.value || 'builtin';
+        const keyActions = openRouterApiKey?.closest('.ai-studio-key-actions');
+        if (provider === 'builtin') {
+          if (keyActions) keyActions.hidden = true;
+          openRouterKeyStatus.textContent = 'Hosted · no sign-in';
+          if (openRouterKeyHelp) {
+            openRouterKeyHelp.textContent = 'Taraksh GPT uses the hosted AI service without requiring sign-in. Guests are limited to 10 requests per IP address per UTC day; signed-in accounts have a separate 10-request daily limit. The built-in option sends no provider API key; saved BYOK keys are used only when their provider is selected.';
+          }
+          return;
+        }
+        if (keyActions) keyActions.hidden = false;
         const keyNames = {
           openrouter: 'chatbot-openrouter-api-key',
           gemini: 'chatbot-ai-studio-gemini-key',
@@ -9994,9 +10547,10 @@
       }
 
       if (aiStudioProviderSelect) {
-        aiStudioProviderSelect.value = localStorage.getItem('chatbot-ai-studio-provider') || 'openrouter';
+        const savedProvider = localStorage.getItem(AI_STUDIO_PROVIDER_STORAGE_KEY) || 'builtin';
+        aiStudioProviderSelect.value = ['builtin', 'openrouter', 'gemini', 'groq'].includes(savedProvider) ? savedProvider : 'builtin';
         aiStudioProviderSelect.addEventListener('change', () => {
-          localStorage.setItem('chatbot-ai-studio-provider', aiStudioProviderSelect.value);
+          localStorage.setItem(AI_STUDIO_PROVIDER_STORAGE_KEY, aiStudioProviderSelect.value);
           updateOpenRouterKeyStatus();
         });
       }
@@ -10004,7 +10558,8 @@
       if (saveOpenRouterKeyButton) {
         saveOpenRouterKeyButton.addEventListener('click', () => {
           const apiKey = openRouterApiKey?.value.trim() || '';
-          const provider = aiStudioProviderSelect?.value || 'openrouter';
+          const provider = aiStudioProviderSelect?.value || 'builtin';
+          if (provider === 'builtin') return;
           const patterns = {
             openrouter: /^sk-or-[A-Za-z0-9_-]+/,
             gemini: /^AIza[A-Za-z0-9_-]+/,
@@ -10020,7 +10575,7 @@
             gemini: 'chatbot-ai-studio-gemini-key',
             groq: 'chatbot-ai-studio-groq-key'
           };
-          localStorage.setItem('chatbot-ai-studio-provider', provider);
+          localStorage.setItem(AI_STUDIO_PROVIDER_STORAGE_KEY, provider);
           localStorage.setItem(keyNames[provider], apiKey);
           openRouterApiKey.value = '';
           updateOpenRouterKeyStatus();
@@ -10029,7 +10584,8 @@
 
       if (clearOpenRouterKeyButton) {
         clearOpenRouterKeyButton.addEventListener('click', () => {
-          const provider = aiStudioProviderSelect?.value || 'openrouter';
+          const provider = aiStudioProviderSelect?.value || 'builtin';
+          if (provider === 'builtin') return;
           const keyNames = {
             openrouter: 'chatbot-openrouter-api-key',
             gemini: 'chatbot-ai-studio-gemini-key',
@@ -10328,14 +10884,15 @@
       if (resetSettingsButton) {
         resetSettingsButton.addEventListener('click', () => {
           applyTheme('dark');
-          applyTextSettings(false, 'Arial, Helvetica, sans-serif');
-          applyCustomization('#a855f7', '16px');
+          applyTextSettings(false, "'Instrument Sans', sans-serif");
+          applyCustomization('#d97745', '16px');
           localStorage.removeItem('chatbot-reply-mode');
           localStorage.removeItem('chatbot-openrouter-api-key');
           localStorage.removeItem('chatbot-ai-studio-gemini-key');
           localStorage.removeItem('chatbot-ai-studio-groq-key');
+          localStorage.removeItem(AI_STUDIO_PROVIDER_STORAGE_KEY);
           localStorage.removeItem('chatbot-ai-studio-provider');
-          if (aiStudioProviderSelect) aiStudioProviderSelect.value = 'openrouter';
+          if (aiStudioProviderSelect) aiStudioProviderSelect.value = 'builtin';
           updateOpenRouterKeyStatus();
           if (openRouterApiKey) openRouterApiKey.value = '';
           updateOpenRouterKeyStatus();

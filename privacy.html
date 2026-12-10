@@ -58,7 +58,7 @@
     <main>
       <p><a href="./">Back to Taraksh GPT</a></p>
       <h1>Privacy Policy</h1>
-      <p class="updated">Effective date: November 29, 2026</p>
+      <p class="updated">Effective date: December 10, 2026</p>
       <p>
         This policy explains how Taraksh GPT, a browser-based chat, coding, and search assistant
         created by Taraksh Choudhary, accesses and handles information when you use the app.
@@ -82,17 +82,24 @@
       <p>
         Guest chats and app preferences are stored in your browser's local storage. When you sign
         in, chats are stored in the app's Cloudflare D1 database so they can be loaded across
-        devices. When you sign in while guest chats are saved, the app copies those chats into your
-        account. Signing out does not delete saved account chats.
+        devices. The app stores a daily built-in AI Studio request counter for signed-in accounts.
+        For guests, it stores a one-way HMAC of the network IP address provided by Cloudflare and
+        a daily request counter; raw IP addresses are not stored by the app. Guest quota records
+        older than the current UTC day are deleted when the guest provider is used. When you sign
+        in while guest chats are saved, the app copies those chats into your account. Signing out
+        does not delete saved account chats.
       </p>
       <ul>
         <li>
           When you use Smart chat or AI-generated chat titles, relevant prompts and conversation
-          context are sent through the app's Cloudflare Worker to Groq. AI Studio
+          context are sent through the app's Cloudflare Worker to Groq. The built-in AI Studio
+          provider works without sign-in; its prompts and relevant project files are sent through
+          the Worker to Groq, with a limit of 10 requests per IP address per UTC day for guests or
+          10 requests per account per UTC day for signed-in users, and 4,096 generated tokens per
+          reply. When you select OpenRouter, Gemini, or Groq in Settings, AI Studio
           <strong>Check code</strong>, Code Agent, and <strong>Build / edit project</strong>
-          requests are sent directly to OpenRouter, Gemini, or Groq using the provider key you
-          configure in Settings and the active file or relevant project files plus your prompt.
-          These code requests do not include your unrelated chat history.
+          requests are sent directly to that provider using its key configured in this browser's
+          local storage. These code requests do not include your unrelated chat history.
         </li>
         <li>
           Local code files are opened and edited in your browser. Opening or editing files does

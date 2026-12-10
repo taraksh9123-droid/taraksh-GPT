@@ -21,3 +21,18 @@ CREATE TABLE IF NOT EXISTS chats (
 
 CREATE INDEX IF NOT EXISTS chats_user_updated_idx
   ON chats(user_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS ai_studio_daily_usage (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  usage_date TEXT NOT NULL,
+  request_count INTEGER NOT NULL DEFAULT 0 CHECK (request_count BETWEEN 0 AND 10)
+);
+
+CREATE TABLE IF NOT EXISTS ai_studio_anonymous_daily_usage (
+  ip_hash TEXT PRIMARY KEY,
+  usage_date TEXT NOT NULL,
+  request_count INTEGER NOT NULL DEFAULT 0 CHECK (request_count BETWEEN 0 AND 10)
+);
+
+CREATE INDEX IF NOT EXISTS ai_studio_anonymous_usage_date_idx
+  ON ai_studio_anonymous_daily_usage(usage_date);
