@@ -49,7 +49,7 @@ Both values are public configuration. **Never put API secrets or private credent
 
 ## AI Studio providers
 
-Open **Settings → AI Studio provider** and choose **Taraksh GPT (built in)** or a bring-your-own-key provider. The built-in option is the default and works without sign-in. The Worker allows guests 10 requests per IP address per UTC day and signed-in accounts 10 requests per account per UTC day; replies are capped at 4,096 tokens. The built-in option requires no provider key and does not send saved BYOK keys.
+Open **Settings → AI Studio provider** and choose **Taraksh GPT (built in)** or a bring-your-own-key provider. The built-in option is the default and works without sign-in. The Worker allows guests 10 requests per IP address per UTC day and signed-in accounts 10 requests per account per UTC day; replies are capped at 8,192 tokens. The built-in option uses Groq's `openai/gpt-oss-20b` model, requires no provider key, and does not send saved BYOK keys. Small browser apps are planned as a self-contained file when practical to preserve the daily request budget.
 
 For OpenRouter, Gemini, or Groq, enter your API key and select **Save**. **Clear** removes the selected provider key. **Reset settings** clears saved BYOK keys and returns to the built-in option. BYOK keys remain in this browser's `localStorage` and are sent directly to the selected provider:
 
