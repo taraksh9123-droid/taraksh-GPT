@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title description">
+  <title id="title">Taraksh GPT system architecture</title>
+  <desc id="description">Architecture diagram showing the browser application, sandboxed AI Studio preview, Cloudflare Worker, D1 database, and external AI and data providers.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#121c35"/>
+    </linearGradient>
+    <linearGradient id="browserAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="workerAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0891b2"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="providerAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#c084fc"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .title { fill: #f8fafc; font-size: 34px; font-weight: 750; }
+      .subtitle { fill: #aab8d5; font-size: 16px; }
+      .panel { fill: #101a30; stroke: #2a395b; stroke-width: 1.5; }
+      .panel-title { fill: #e6edff; font-size: 19px; font-weight: 700; }
+      .panel-subtitle { fill: #8293b7; font-size: 12px; letter-spacing: 1.5px; font-weight: 650; }
+      .browser-node { fill: #172541; stroke: #3b82f6; stroke-opacity: .75; stroke-width: 1.5; }
+      .worker-node { fill: #142a32; stroke: #34d399; stroke-opacity: .75; stroke-width: 1.5; }
+      .provider-node { fill: #211d3a; stroke: #a78bfa; stroke-opacity: .75; stroke-width: 1.5; }
+      .node-title { fill: #f4f7ff; font-size: 16px; font-weight: 700; }
+      .node-copy { fill: #b7c4df; font-size: 13px; }
+      .node-small { fill: #91a2c2; font-size: 11px; }
+      .route { fill: none; stroke: #60a5fa; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+      .route-worker { fill: none; stroke: #34d399; stroke-width: 2.5; marker-end: url(#arrowGreen); }
+      .route-direct { fill: none; stroke: #c084fc; stroke-width: 2.5; stroke-dasharray: 8 7; marker-end: url(#arrowPurple); }
+      .route-label { fill: #c7d2e8; font-size: 11px; font-weight: 600; }
+      .badge { fill: #182440; stroke: #344768; stroke-width: 1; }
+      .badge-text { fill: #d7e2f7; font-size: 11px; font-weight: 650; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1040" fill="url(#background)"/>
+  <circle cx="1420" cy="70" r="180" fill="#6d28d9" opacity=".08"/>
+  <circle cx="280" cy="945" r="190" fill="#0ea5e9" opacity=".06"/>
+
+  <text class="title" x="64" y="76">Taraksh GPT</text>
+  <text class="subtitle" x="65" y="108">System architecture · browser app, isolated preview, Cloudflare services, and providers</text>
+
+  <rect class="panel" x="60" y="160" width="440" height="740" rx="22"/>
+  <rect class="panel" x="580" y="160" width="440" height="740" rx="22"/>
+  <rect class="panel" x="1100" y="160" width="440" height="740" rx="22"/>
+
+  <text class="panel-subtitle" x="88" y="200">CLIENT</text>
+  <text class="panel-title" x="88" y="228">Browser application</text>
+  <text class="panel-subtitle" x="608" y="200">HOSTED BACKEND</text>
+  <text class="panel-title" x="608" y="228">Cloudflare services</text>
+  <text class="panel-subtitle" x="1128" y="200">EXTERNAL SERVICES</text>
+  <text class="panel-title" x="1128" y="228">AI and data providers</text>
+
+  <path class="route" d="M455 310H620"/>
+  <text class="route-label" x="473" y="296">Worker API</text>
+  <path class="route-worker" d="M980 286H1135"/>
+  <path class="route-worker" d="M980 372H1040V438H1135"/>
+  <path class="route-worker" d="M980 420H1060V570H1135"/>
+  <path class="route-worker" d="M800 540V675"/>
+  <text class="route-label" x="812" y="613">quotas + account history</text>
+  <path class="route-direct" d="M455 355H530V944H1075V756H1135"/>
+  <text class="route-label" x="680" y="932">Direct browser calls: BYOK · Clerk · weather</text>
+  <path class="route" d="M275 375V430"/>
+  <path class="route" d="M95 315H78V750H95"/>
+  <text class="route-label" x="88" y="735">local state</text>
+  <path class="route" d="M340 430V375"/>
+  <text class="route-label" x="350" y="405">report</text>
+
+  <rect class="browser-node" x="95" y="250" width="360" height="125" rx="16"/>
+  <rect x="95" y="250" width="5" height="125" rx="2.5" fill="url(#browserAccent)"/>
+  <text class="node-title" x="118" y="281">Static frontend · index.html</text>
+  <text class="node-copy" x="118" y="307">Chat · AI Studio · history · settings</text>
+  <text class="node-copy" x="118" y="330">Weather · calculator · image and voice tools</text>
+  <text class="node-small" x="118" y="353">BYOK keys and guest data stay in this browser</text>
+
+  <rect class="browser-node" x="95" y="430" width="360" height="165" rx="16"/>
+  <rect x="95" y="430" width="5" height="165" rx="2.5" fill="url(#browserAccent)"/>
+  <text class="node-title" x="118" y="462">AI Studio preview</text>
+  <text class="node-copy" x="118" y="488">Generated HTML, CSS, and JavaScript</text>
+  <text class="node-copy" x="118" y="512">Fresh sandboxed iframe · srcdoc</text>
+  <text class="node-copy" x="118" y="536">Sandbox: scripts and forms; no same-origin</text>
+  <text class="node-small" x="118" y="566">Layout and runtime report returns via postMessage</text>
+
+  <rect class="browser-node" x="95" y="700" width="360" height="100" rx="16"/>
+  <rect x="95" y="700" width="5" height="100" rx="2.5" fill="url(#browserAccent)"/>
+  <text class="node-title" x="118" y="733">Browser localStorage</text>
+  <text class="node-copy" x="118" y="759">Guest chats · preferences · saved BYOK keys</text>
+  <text class="node-small" x="118" y="781">Account history is synced through the Worker</text>
+
+  <rect class="worker-node" x="620" y="250" width="360" height="290" rx="16"/>
+  <rect x="620" y="250" width="5" height="290" rx="2.5" fill="url(#workerAccent)"/>
+  <text class="node-title" x="644" y="283">Cloudflare Worker</text>
+  <text class="node-copy" x="644" y="313">POST / · streaming Smart chat</text>
+  <text class="node-copy" x="644" y="338">POST /api/ai-studio · built-in AI</text>
+  <text class="node-copy" x="644" y="363">GET /api/search · DuckDuckGo proxy</text>
+  <text class="node-copy" x="644" y="388">POST /api/images/generate · Workers AI</text>
+  <text class="node-copy" x="644" y="413">Image understanding · Groq vision</text>
+  <text class="node-copy" x="644" y="438">Account and chat routes · Clerk verification</text>
+  <rect class="badge" x="644" y="466" width="260" height="42" rx="10"/>
+  <text class="badge-text" x="659" y="492">CORS · quotas · request validation</text>
+
+  <rect class="worker-node" x="665" y="675" width="270" height="105" rx="16"/>
+  <rect x="665" y="675" width="5" height="105" rx="2.5" fill="url(#workerAccent)"/>
+  <text class="node-title" x="688" y="711">Cloudflare D1</text>
+  <text class="node-copy" x="688" y="738">Account chat history</text>
+  <text class="node-copy" x="688" y="760">Daily built-in AI quotas</text>
+
+  <rect class="provider-node" x="1135" y="250" width="370" height="90" rx="16"/>
+  <rect x="1135" y="250" width="5" height="90" rx="2.5" fill="url(#providerAccent)"/>
+  <text class="node-title" x="1158" y="284">Groq API</text>
+  <text class="node-copy" x="1158" y="311">Smart chat · built-in AI Studio · vision</text>
+
+  <rect class="provider-node" x="1135" y="395" width="370" height="90" rx="16"/>
+  <rect x="1135" y="395" width="5" height="90" rx="2.5" fill="url(#providerAccent)"/>
+  <text class="node-title" x="1158" y="429">DuckDuckGo</text>
+  <text class="node-copy" x="1158" y="456">Search results through Worker proxy</text>
+
+  <rect class="provider-node" x="1135" y="540" width="370" height="90" rx="16"/>
+  <rect x="1135" y="540" width="5" height="90" rx="2.5" fill="url(#providerAccent)"/>
+  <text class="node-title" x="1158" y="574">Cloudflare Workers AI</text>
+  <text class="node-copy" x="1158" y="601">Image generation</text>
+
+  <rect class="provider-node" x="1135" y="690" width="370" height="120" rx="16"/>
+  <rect x="1135" y="690" width="5" height="120" rx="2.5" fill="url(#providerAccent)"/>
+  <text class="node-title" x="1158" y="724">Browser-direct services</text>
+  <text class="node-copy" x="1158" y="750">OpenRouter · Gemini · Groq BYOK</text>
+  <text class="node-copy" x="1158" y="774">Clerk sign-in · Open-Meteo weather</text>
+  <text class="node-small" x="1158" y="794">BYOK requests bypass the Cloudflare Worker</text>
+
+  <rect class="badge" x="60" y="972" width="220" height="38" rx="12"/>
+  <path class="route" d="M82 991H126"/>
+  <text class="badge-text" x="142" y="996">Worker-mediated request</text>
+  <rect class="badge" x="300" y="972" width="220" height="38" rx="12"/>
+  <path class="route-direct" d="M322 991H366"/>
+  <text class="badge-text" x="382" y="996">Browser-direct request</text>
+  <text class="node-small" x="580" y="996">Static site · no frontend build step · generated app code remains sandboxed</text>
+</svg>
