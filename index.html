@@ -6684,6 +6684,7 @@
       if (visibleTextRoot) {
         visibleTextRoot.querySelectorAll('script,style,noscript,template').forEach((element) => element.remove());
       }
+      const bodyBounds = body ? body.getBoundingClientRect() : { width: 0, height: 0 };
       const visualSamples = Array.from(document.querySelectorAll('h1,h2,main,header,nav,button,[role="button"]'))
         .slice(0, 12)
         .map((element) => {
@@ -6709,6 +6710,8 @@
           visibleText: visibleTextRoot ? (visibleTextRoot.innerText || visibleTextRoot.textContent || '').slice(0, 4000) : '',
           viewportWidth: window.innerWidth,
           viewportHeight: window.innerHeight,
+          bodyWidth: Math.round(bodyBounds.width),
+          bodyHeight: Math.round(bodyBounds.height),
           pageWidth: Math.max(root.scrollWidth, body ? body.scrollWidth : 0),
           pageHeight: Math.max(root.scrollHeight, body ? body.scrollHeight : 0),
           interactiveCount: controls.length,
@@ -6758,9 +6761,9 @@
           return;
         }
         projectPreviewFrame.title = `Preview of ${entryPath}`;
-        projectPreviewFrame.srcdoc = buildProjectPreviewDocument(entryPath, projectFiles.get(entryPath));
         projectPreviewFrame.hidden = false;
         projectPreviewEmptyState.hidden = true;
+        projectPreviewFrame.srcdoc = buildProjectPreviewDocument(entryPath, projectFiles.get(entryPath));
         codeFileStatus.textContent = `Previewing ${entryPath}`;
         agentExecutionStatus.textContent = `Loading ${entryPath} in the isolated browser preview. No terminal commands have run.`;
       }
@@ -8499,6 +8502,8 @@
           visibleText: typeof report.visibleText === 'string' ? report.visibleText.slice(0, 4000) : '',
           viewportWidth: number(report.viewportWidth),
           viewportHeight: number(report.viewportHeight),
+          bodyWidth: number(report.bodyWidth),
+          bodyHeight: number(report.bodyHeight),
           pageWidth: number(report.pageWidth),
           pageHeight: number(report.pageHeight),
           interactiveCount: number(report.interactiveCount),
@@ -8544,8 +8549,14 @@
       function summarizeAgentPreviewReport(report) {
         const title = report.title || 'Untitled preview';
         const hasHorizontalOverflow = report.pageWidth > report.viewportWidth + 2;
+        const hasRenderedContent = hasRenderedPreviewContent(report);
         const visibleText = report.visibleText.replace(/\s+/g, ' ').trim().slice(0, 240);
-        return `Agent inspected "${title}" at ${report.viewportWidth}x${report.viewportHeight}px and sampled ${report.visualSamples.length} visual element(s). ${report.errors.length} runtime error(s); ${hasHorizontalOverflow ? 'horizontal overflow detected' : 'no horizontal overflow detected'}; ${report.unlabeledControlCount} unlabeled control(s). Visible text: ${visibleText || 'none detected'}.`;
+        return `Agent inspected "${title}" at ${report.viewportWidth}x${report.viewportHeight}px and sampled ${report.visualSamples.length} visual element(s). ${report.errors.length} runtime error(s); ${hasHorizontalOverflow ? 'horizontal overflow detected' : 'no horizontal overflow detected'}; ${report.unlabeledControlCount} unlabeled control(s); ${hasRenderedContent ? 'rendered layout detected' : 'preview layout appears empty'}. Visible text: ${visibleText || 'none detected'}.`;
+      }
+
+      function hasRenderedPreviewContent(report) {
+        return (report.bodyWidth > 0 && report.bodyHeight > 0)
+          || report.visualSamples.some((sample) => sample.width > 0 && sample.height > 0);
       }
 
       function displayAgentPreviewReport(report) {
@@ -9285,7 +9296,8 @@
 
               const hasActionablePreviewIssue = previewReport.errors.length > 0
                 || previewReport.unlabeledControlCount > 0
-                || previewReport.pageWidth > previewReport.viewportWidth + 2;
+                || previewReport.pageWidth > previewReport.viewportWidth + 2
+                || !hasRenderedPreviewContent(previewReport);
               if (!hasActionablePreviewIssue) {
                 runtimeDebugSummary = 'No runtime issues were detected; the extra AI review was skipped to keep builds fast.';
                 recordAgentBuildStep('Post-run review skipped: no actionable preview issues');

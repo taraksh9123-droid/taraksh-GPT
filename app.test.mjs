@@ -413,6 +413,69 @@ test('single-file HTML projects use preview validation instead of a redundant mo
   assert.equal(shouldSkipStaticAgentReview([{ path: 'app.js' }], new Map([['app.js', '...']])), false);
 });
 
+test('project preview is made visible before its document is loaded', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function updateProjectPreview()');
+  const end = html.indexOf('\n      function setCodeProjectView', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const events = [];
+  const projectPreviewFrame = {
+    set title(value) { events.push(`title:${value}`); },
+    set hidden(value) { events.push(`frame-hidden:${value}`); },
+    set srcdoc(value) { events.push(`srcdoc:${value}`); }
+  };
+  const projectPreviewEmptyState = { set hidden(value) { events.push(`empty-hidden:${value}`); } };
+  const updateProjectPreview = new Function(
+    'getProjectPreviewEntry',
+    'projectFiles',
+    'projectPreviewFrame',
+    'projectPreviewEmptyState',
+    'buildProjectPreviewDocument',
+    'codeFileStatus',
+    'agentExecutionStatus',
+    `${html.slice(start, end)}\nreturn updateProjectPreview;`
+  )(
+    () => 'index.html',
+    new Map([['index.html', '<!doctype html><h1>Preview</h1>']]),
+    projectPreviewFrame,
+    projectPreviewEmptyState,
+    () => '<!doctype html><h1>Preview</h1>',
+    {},
+    {}
+  );
+
+  updateProjectPreview();
+  assert.ok(events.indexOf('frame-hidden:false') < events.findIndex((event) => event.startsWith('srcdoc:')));
+});
+
+test('preview inspection detects when a loaded document has no rendered layout', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function hasRenderedPreviewContent(');
+  const end = html.indexOf('\n      function displayAgentPreviewReport', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const hasRenderedPreviewContent = new Function(
+    `${html.slice(start, end)}\nreturn hasRenderedPreviewContent;`
+  )();
+
+  assert.equal(hasRenderedPreviewContent({
+    bodyWidth: 0,
+    bodyHeight: 0,
+    visualSamples: [{ width: 0, height: 0 }]
+  }), false);
+  assert.equal(hasRenderedPreviewContent({
+    bodyWidth: 0,
+    bodyHeight: 0,
+    visualSamples: [{ width: 120, height: 24 }]
+  }), true);
+  assert.equal(hasRenderedPreviewContent({
+    bodyWidth: 640,
+    bodyHeight: 480,
+    visualSamples: []
+  }), true);
+});
+
 test('speech answers stay off by default and speak when enabled', async () => {
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
   const start = html.indexOf('      function speakReply(');
