@@ -25,6 +25,7 @@ test('AI Studio JSON mode uses Groq-compatible JSON output and preserves JSON co
       },
       body: JSON.stringify({
         messages: [{ role: 'user', content: 'Return a project file as JSON.' }],
+        max_tokens: 2400,
         response_format: { type: 'json_object' }
       })
     }), {
@@ -42,7 +43,77 @@ test('AI Studio JSON mode uses Groq-compatible JSON output and preserves JSON co
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('Content-Type'), 'application/json');
     assert.deepEqual(upstreamBody.response_format, { type: 'json_object' });
+    assert.equal(upstreamBody.max_completion_tokens, 2400);
     assert.equal(upstreamAuthorization, 'Bearer studio-key');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('AI Studio completion tokens are capped even when a client requests more', async () => {
+  let upstreamBody;
+  globalThis.fetch = async (_url, options) => {
+    upstreamBody = JSON.parse(options.body);
+    return Response.json({ choices: [{ message: { content: '{}' } }] });
+  };
+
+  try {
+    const response = await worker.fetch(new Request('https://worker.example/api/ai-studio', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://app.example',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '192.0.2.2'
+      },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: 'Return JSON.' }],
+        max_tokens: 20000
+      })
+    }), {
+      ALLOWED_ORIGIN: 'https://app.example',
+      GROQ_API_KEY: 'test-key',
+      AI_STUDIO_IP_HASH_SECRET: 'test-secret-with-at-least-32-characters',
+      CHAT_HISTORY: {
+        prepare() {
+          return { bind() { return { first: async () => ({ request_count: 1 }) }; } };
+        }
+      }
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(upstreamBody.max_completion_tokens, 8192);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('web search is proxied with CORS headers and bounded query validation', async () => {
+  let upstreamUrl;
+  globalThis.fetch = async (url) => {
+    upstreamUrl = new URL(url);
+    return new Response('<html>search results</html>', {
+      headers: { 'Content-Type': 'text/html; charset=UTF-8' }
+    });
+  };
+
+  try {
+    const response = await worker.fetch(new Request(
+      'https://worker.example/api/search?q=recent%20weather',
+      { headers: { Origin: 'https://app.example' } }
+    ), { ALLOWED_ORIGIN: 'https://app.example' });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://app.example');
+    assert.equal(response.headers.get('Content-Type'), 'text/html; charset=UTF-8');
+    assert.equal(upstreamUrl.hostname, 'html.duckduckgo.com');
+    assert.equal(upstreamUrl.searchParams.get('q'), 'recent weather');
+    assert.equal(await response.text(), '<html>search results</html>');
+
+    const invalidResponse = await worker.fetch(new Request(
+      `https://worker.example/api/search?q=${'x'.repeat(301)}`,
+      { headers: { Origin: 'https://app.example' } }
+    ), { ALLOWED_ORIGIN: 'https://app.example' });
+    assert.equal(invalidResponse.status, 400);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -216,6 +287,130 @@ test('chat stream parser assembles incremental Groq content deltas', async () =>
 
   assert.equal(content, 'Hello world');
   assert.deepEqual(received, ['Hello', ' world']);
+});
+
+test('recent chat context is capped to avoid sending unbounded history', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function getRecentConversationContext()');
+  const end = html.indexOf('\n      async function readGroqStream', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const messageLog = Array.from({ length: 12 }, (_, index) => ({
+    role: index % 2 ? 'assistant' : 'user',
+    content: `${index}: ${'x'.repeat(5000)}`
+  }));
+  const getRecentConversationContext = new Function(
+    'messageLog',
+    'MAX_CHAT_CONTEXT_MESSAGES',
+    'MAX_CHAT_CONTEXT_CHARS',
+    `${html.slice(start, end)}\nreturn getRecentConversationContext;`
+  )(messageLog, 10, 12000);
+
+  const context = getRecentConversationContext();
+  assert.ok(context.length <= 10);
+  assert.ok(context.reduce((size, entry) => size + entry.content.length, 0) <= 12000);
+  assert.equal(context[context.length - 1].content, messageLog[messageLog.length - 2].content);
+});
+
+test('normal-mode web search goes through the Worker and parses result snippets', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      async function searchWeb(');
+  const end = html.indexOf('\n      function getAboutReply', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  let requestUrl;
+  class TestDOMParser {
+    parseFromString(source, contentType) {
+      assert.equal(source, '<html>search results</html>');
+      assert.equal(contentType, 'text/html');
+      return {
+        querySelectorAll(selector) {
+          assert.equal(selector, '.result');
+          return [{
+            querySelector(resultSelector) {
+              return {
+                textContent: resultSelector === '.result__snippet'
+                  ? 'A useful search result.'
+                  : 'Result title'
+              };
+            }
+          }];
+        }
+      };
+    }
+  }
+  const searchWeb = new Function(
+    'disableWebSearchForTest',
+    'getGroqProxyUrl',
+    'fetch',
+    'DOMParser',
+    'console',
+    `${html.slice(start, end)}\nreturn searchWeb;`
+  )(
+    false,
+    () => 'https://worker.example',
+    async (url) => {
+      requestUrl = new URL(url);
+      return {
+        ok: true,
+        async text() { return '<html>search results</html>'; }
+      };
+    },
+    TestDOMParser,
+    { error() {} }
+  );
+
+  assert.equal(await searchWeb('latest science news'), 'A useful search result.');
+  assert.equal(requestUrl.pathname, '/api/search');
+  assert.equal(requestUrl.searchParams.get('q'), 'latest science news');
+});
+
+test('normal mode does not turn unrelated prompts into web searches', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      async function getLocalBrowserReply(');
+  const end = html.indexOf('\n      async function createLocalReply', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  let searchCalls = 0;
+  let weatherCalls = 0;
+  const getLocalBrowserReply = new Function(
+    'getAboutReply',
+    'messageLog',
+    'shouldSearchChatWeb',
+    'searchWeb',
+    'getWeatherReply',
+    `${html.slice(start, end)}\nreturn getLocalBrowserReply;`
+  )(
+    () => null,
+    [],
+    (message) => /\b(latest|news)\b/i.test(message),
+    async () => { searchCalls += 1; return 'search result'; },
+    async () => { weatherCalls += 1; return 'weather result'; }
+  );
+
+  assert.match(await getLocalBrowserReply('Explain quantum entanglement.'), /Switch to Smart mode/);
+  assert.equal(await getLocalBrowserReply('latest news today'), 'search result');
+  assert.equal(await getLocalBrowserReply('weather in Paris'), 'weather result');
+  assert.equal(searchCalls, 1);
+  assert.equal(weatherCalls, 1);
+});
+
+test('single-file HTML projects use preview validation instead of a redundant model review', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function shouldSkipStaticAgentReview(');
+  const end = html.indexOf('\n      function resolvePreviewAssetPath', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const shouldSkipStaticAgentReview = new Function(
+    `${html.slice(start, end)}\nreturn shouldSkipStaticAgentReview;`
+  )();
+
+  assert.equal(shouldSkipStaticAgentReview([{ path: 'index.html' }], new Map([['index.html', '...']])), true);
+  assert.equal(shouldSkipStaticAgentReview(
+    [{ path: 'index.html' }, { path: 'styles.css' }],
+    new Map([['index.html', '...'], ['styles.css', '...']])
+  ), false);
+  assert.equal(shouldSkipStaticAgentReview([{ path: 'app.js' }], new Map([['app.js', '...']])), false);
 });
 
 test('speech answers stay off by default and speak when enabled', async () => {

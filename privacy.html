@@ -122,8 +122,9 @@
           generated image is returned to the browser and may be saved with its chat.
         </li>
         <li>
-          Normal-mode web searches send your query to DuckDuckGo. In Smart chat, Groq may use its
-          built-in browser search, powered by Exa, to find current information and sources.
+          Normal-mode web searches send your query through the app's Cloudflare Worker to
+          DuckDuckGo. In Smart chat, Groq may use its built-in browser search, powered by Exa, to
+          find current information and sources.
         </li>
         <li>
           For weather, a city name is sent to Open-Meteo for geocoding, or (if you choose to use

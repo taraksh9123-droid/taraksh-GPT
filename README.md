@@ -4,9 +4,9 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 
 ## Features
 
-- **Chat:** Normal mode provides browser-side helpers; Smart mode streams Groq replies through the Worker as they are generated.
+- **Chat:** Normal mode provides instant browser-side helpers and Worker-proxied web search; Smart mode streams Groq replies through the Worker and limits prior chat context to the latest 10 messages and 12,000 characters to reduce request latency.
 - **AI Studio:** Uses its own Worker route and provider settings to build apps with a plan/build/debug/run workflow, preview generated HTML in a sandbox, inspect generated source and activity, and export a project ZIP.
-- **AI Studio providers:** Use the built-in hosted provider without signing in (10 requests per IP address per UTC day for guests or 10 per signed-in account, with a 4,096-token reply cap), or choose OpenRouter, Gemini, or Groq and provide your own key.
+- **AI Studio providers:** Use the built-in hosted provider without signing in (10 requests per IP address per UTC day for guests or 10 per signed-in account, with a per-request token limit capped at 8,192), or choose OpenRouter, Gemini, or Groq and provide your own key.
 - **Code tools:** Check or work with code files, and browse/download VSIX packages from Open VSX. Extensions cannot be installed or executed in the browser app.
 - **Chat tools:** Web search, weather, image understanding, image generation, voice input, speech playback, and calculator.
 - **History:** Guest chats stay in browser storage. Clerk users can sync chats through Cloudflare D1. Chats can be exported as text, Markdown, or a print-ready PDF.
@@ -49,7 +49,7 @@ Both values are public configuration. **Never put API secrets or private credent
 
 ## AI Studio providers
 
-Open **Settings → AI Studio provider** and choose **Taraksh GPT (built in)** or a bring-your-own-key provider. The built-in option is the default and works without sign-in. The Worker allows guests 10 requests per IP address per UTC day and signed-in accounts 10 requests per account per UTC day; replies are capped at 8,192 tokens. The built-in option uses Groq's `openai/gpt-oss-20b` model, requires no provider key, and does not send saved BYOK keys. Small browser apps are planned as a self-contained file when practical to preserve the daily request budget.
+Open **Settings → AI Studio provider** and choose **Taraksh GPT (built in)** or a bring-your-own-key provider. The built-in option is the default and works without sign-in. The Worker allows guests 10 requests per IP address per UTC day and signed-in accounts 10 requests per account per UTC day; replies are capped at 8,192 tokens. The built-in option uses Groq's `openai/gpt-oss-20b` model, requires no provider key, and does not send saved BYOK keys. Small browser apps are planned as a self-contained file when practical to preserve the daily request budget. Single-file browser apps skip a redundant pre-run model review and are checked in the isolated preview instead.
 
 For OpenRouter, Gemini, or Groq, enter your API key and select **Save**. **Clear** removes the selected provider key. **Reset settings** clears saved BYOK keys and returns to the built-in option. BYOK keys remain in this browser's `localStorage` and are sent directly to the selected provider:
 
@@ -68,6 +68,7 @@ The Worker provides these hosted routes:
 | Route | Purpose |
 | --- | --- |
 | `POST /` | Streaming Groq Smart chat |
+| `GET /api/search?q=...` | CORS-enabled DuckDuckGo HTML search proxy (query limited to 300 characters) |
 | `POST /api/ai-studio` | Built-in AI Studio, with a 10-request daily IP limit for guests or account limit when signed in |
 | `POST /api/images/generate` | Image generation with Cloudflare Workers AI |
 | `/api/account` | Clerk-authenticated profile sync |
@@ -91,7 +92,7 @@ The built-in AI Studio route needs the existing `CHAT_HISTORY` D1 binding, `ALLO
 wrangler d1 execute bfecf43b-229b-4830-85a6-9b034b94c294 --remote --file=./schema.sql
 ```
 
-In **Cloudflare Dashboard → Workers & Pages → taraksh-gpt-groq-proxy → Settings → Variables and Secrets**, verify:
+In **Cloudflare Dashboard → Workers & Pages → mute-bar-a279 → Settings → Variables and Secrets**, verify:
 
 - `ALLOWED_ORIGIN` is the exact published site origin, without a trailing slash or path.
 - `CLERK_ISSUER` is the HTTPS issuer origin for the same Clerk instance configured by the frontend, if sign-in/account features are enabled.
@@ -132,7 +133,8 @@ The Worker limits each account to 1,000 chats. Each chat can contain at most 500
 | AI Studio BYOK | Browser → selected provider (OpenRouter, Gemini, or Groq) |
 | Account history | Browser → Worker, verified Clerk session → D1 |
 | Guest history | Browser `localStorage` |
-| Web search and weather | Browser → DuckDuckGo and Open-Meteo |
+| Web search | Browser → Cloudflare Worker → DuckDuckGo |
+| Weather | Browser → Open-Meteo |
 | Project ZIP export | Generated project files are archived in the browser |
 | Extension discovery | Browser → Open VSX; downloads are not installed or run by this app |
 

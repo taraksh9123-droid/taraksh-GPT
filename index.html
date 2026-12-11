@@ -6238,6 +6238,8 @@
       const MAX_AGENT_PROJECT_SIZE = 250000;
       const MAX_AGENT_COMPLETION_TOKENS = 8192;
       const MAX_AGENT_BUILTIN_FILE_COUNT = 7;
+      const MAX_CHAT_CONTEXT_CHARS = 12000;
+      const MAX_CHAT_CONTEXT_MESSAGES = 10;
       const AI_STUDIO_PROVIDER_STORAGE_KEY = 'chatbot-ai-studio-provider-v2';
       const JSZIP_VERSION = '3.10.1';
       const projectFiles = new Map();
@@ -6604,6 +6606,11 @@
           || paths.find((path) => /(?:^|\/)index\.html?$/i.test(path))
           || paths.find((path) => /\.html?$/i.test(path))
           || '';
+      }
+
+      function shouldSkipStaticAgentReview(debugScope, files) {
+        return debugScope.length === 1 &&
+          Array.from(files.keys()).some((path) => /\.html?$/i.test(path));
       }
 
       function resolvePreviewAssetPath(entryPath, sourcePath) {
@@ -7373,6 +7380,24 @@
         return /\b(?:search the web|search online|browse|look up|latest|recent|current|up[\s-]to[\s-]date|today|tonight|yesterday|tomorrow|this week|this month|this year|news|weather|temperature|forecast|price|stock|exchange rate|score|live|as of|right now|sources?|citations?|links?)\b/i.test(message);
       }
 
+      function getRecentConversationContext() {
+        const recentMessages = messageLog.slice(0, -1).slice(-MAX_CHAT_CONTEXT_MESSAGES);
+        const context = [];
+        let remainingCharacters = MAX_CHAT_CONTEXT_CHARS;
+
+        for (let index = recentMessages.length - 1; index >= 0 && remainingCharacters > 0; index -= 1) {
+          const entry = recentMessages[index];
+          const content = typeof entry.content === 'string' ? entry.content : '';
+          const boundedContent = content.slice(-remainingCharacters);
+          if (boundedContent) {
+            context.push({ role: entry.role, content: boundedContent });
+            remainingCharacters -= boundedContent.length;
+          }
+        }
+
+        return context.reverse();
+      }
+
       async function readGroqStream(response, onChunk) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -7422,13 +7447,7 @@
 
         const recentConversation = requestOptions.includeRecentConversation === false
           ? []
-          : messageLog
-            .slice(0, -1)
-            .slice(-10)
-            .map((entry) => ({
-              role: entry.role,
-              content: entry.content
-            }));
+          : getRecentConversationContext();
         const userContent = imageDataUrl
           ? [
               { type: 'text', text: message || 'Describe this image.' },
@@ -7495,13 +7514,7 @@
 
         const recentConversation = requestOptions.includeRecentConversation === false
           ? []
-          : messageLog
-            .slice(0, -1)
-            .slice(-10)
-            .map((entry) => ({
-              role: entry.role,
-              content: entry.content
-            }));
+          : getRecentConversationContext();
         const systemPrompt = requestOptions.systemPrompt || 'You are a helpful, accurate AI coding assistant.';
         const messages = [
           { role: 'system', content: systemPrompt },
@@ -9044,7 +9057,7 @@
           ].join('\n\n'), '', {
             includeRecentConversation: false,
             enableBrowserSearch: false,
-            maxTokens: 2400,
+            maxTokens: 1600,
             temperature: 0.2,
             responseFormat: 'json_object',
             systemPrompt: 'You are a careful application planner. Analyze the user-facing requirements, user flows, visual approach, and technical constraints before returning a clear implementation plan. Never expose private chain-of-thought.',
@@ -9134,14 +9147,20 @@
           );
 
           setAgentActivityStatus('working', 'Debugging');
-          setAgentProgress('working', 'Reviewing the complete app', 'Checking behavior, visual consistency, responsive layouts, accessibility, and code integration before the first run.');
-          recordAgentBuildStep('Static debug review started');
+          recordAgentBuildStep('Pre-run validation started');
 
           const completeProject = Array.from(proposedFiles, ([path, content]) => ({ path, content }));
           const completeProjectSize = completeProject.reduce((size, file) => size + file.path.length + file.content.length, 0);
           const debugScope = completeProjectSize <= MAX_AGENT_PROJECT_SIZE
             ? completeProject
             : completeProject.filter(({ path }) => buildChanges.some((change) => change.path === path));
+          const skipStaticReview = shouldSkipStaticAgentReview(debugScope, proposedFiles);
+          if (skipStaticReview) {
+            setAgentProgress('working', 'Checking the app in preview', 'Skipping a redundant hosted review for this single-file browser app; sandbox inspection follows.');
+            recordAgentBuildStep('Static review skipped: single-file browser app');
+          } else {
+            setAgentProgress('working', 'Reviewing the complete app', 'Checking behavior, visual consistency, responsive layouts, accessibility, and code integration before the first run.');
+          }
           const oversizedDebugFile = debugScope.find(({ path, content }) => path.length + content.length > MAX_AGENT_PROJECT_SIZE);
           if (oversizedDebugFile) {
             throw new Error(`${oversizedDebugFile.path} is too large for one review request. Split it into smaller files. No files were applied or run.`);
@@ -9149,7 +9168,7 @@
           const contextStages = new Map(currentFiles.map(({ path }) => [path, new Set(['Planning/build'])]));
           debugScope.forEach(({ path }) => {
             if (!contextStages.has(path)) contextStages.set(path, new Set());
-            contextStages.get(path).add('Debug');
+            contextStages.get(path).add(skipStaticReview ? 'Preview inspection' : 'Debug');
           });
           renderAgentActivityFiles(
             agentContextFiles,
@@ -9159,52 +9178,69 @@
           const debugPaths = new Set(debugScope.map(({ path }) => path));
           const preDebugFiles = new Map(proposedFiles);
           const debugResult = { summary: '', files: [] };
-          if (debugScope.length) {
+          let debugReviewError = '';
+          if (skipStaticReview) {
+            debugResult.summary = 'Static review skipped for this single-file browser app; sandbox inspection follows.';
+          } else if (debugScope.length) {
             setAgentProgress('working', 'Reviewing the complete project', 'Checking the generated files together in one pass to reduce hosted requests.');
             recordAgentBuildStep('Static project review started');
-            const debugResponse = await getOpenRouterReply([
-              'Perform a careful static quality and debugging review of the complete project as an integrated whole before it is run.',
-              'Check likely syntax errors, broken references, incomplete requested behavior, integration between files, responsive layout, and accessibility. Fix only concrete issues.',
-              'Return only JSON with this shape: {"visualDirection":"","steps":[],"summary":"brief debug result","projectName":"","files":[{"path":"exact project path","purpose":"","content":"complete corrected file contents"}]}. Return an empty files array if no fix is needed. Include only files with concrete fixes. Do not make unrelated changes or claim runtime testing.',
-              `Visual direction:\n${plan.visualDirection || 'Product-appropriate visual direction requested.'}`,
-              `Implementation plan:\n${plan.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`,
-              `User request:\n${instruction}`,
-              `Project files in review scope:\n${JSON.stringify(debugScope)}`
-            ].join('\n\n'), '', {
-              includeRecentConversation: false,
-              enableBrowserSearch: false,
-              maxTokens: MAX_AGENT_COMPLETION_TOKENS,
-              temperature: 0.1,
-              responseFormat: 'json_object',
-              systemPrompt: 'You are a careful static code reviewer. Review the supplied files together and return only complete corrected files when a real fix is needed.',
-              cleanResponse: false
-            });
-            if (!debugResponse) throw new Error('AI Studio returned no static project review. No files were applied or run.');
+            try {
+              const debugResponse = await getOpenRouterReply([
+                'Perform a careful static quality and debugging review of the complete project as an integrated whole before it is run.',
+                'Check likely syntax errors, broken references, incomplete requested behavior, integration between files, responsive layout, and accessibility. Fix only concrete issues.',
+                'Return only JSON with this shape: {"visualDirection":"","steps":[],"summary":"brief debug result","projectName":"","files":[{"path":"exact project path","purpose":"","content":"complete corrected file contents"}]}. Return an empty files array if no fix is needed. Include only files with concrete fixes. Do not make unrelated changes or claim runtime testing.',
+                `Visual direction:\n${plan.visualDirection || 'Product-appropriate visual direction requested.'}`,
+                `Implementation plan:\n${plan.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`,
+                `User request:\n${instruction}`,
+                `Project files in review scope:\n${JSON.stringify(debugScope)}`
+              ].join('\n\n'), '', {
+                includeRecentConversation: false,
+                enableBrowserSearch: false,
+                maxTokens: MAX_AGENT_COMPLETION_TOKENS,
+                temperature: 0.1,
+                responseFormat: 'json_object',
+                systemPrompt: 'You are a careful static code reviewer. Review the supplied files together and return only complete corrected files when a real fix is needed.',
+                cleanResponse: false
+              });
+              if (!debugResponse) throw new Error('AI Studio returned no static project review.');
 
-            const fileReview = parseProjectAgentResponse(debugResponse, proposedFiles, { allowEmpty: true });
-            if (fileReview.files.some(({ path }) => !debugPaths.has(path))) {
-              throw new Error('The static review returned a file outside its review scope. No files were applied or run.');
+              const fileReview = parseProjectAgentResponse(debugResponse, proposedFiles, { allowEmpty: true });
+              if (fileReview.files.some(({ path }) => !debugPaths.has(path))) {
+                throw new Error('The static review returned a file outside its review scope.');
+              }
+              debugResult.summary = fileReview.summary;
+              debugResult.files = fileReview.files;
+              fileReview.files.forEach((file) => {
+                proposedFiles.set(file.path, file.content);
+              });
+            } catch (error) {
+              console.error('Project Agent static review failed; continuing to preview validation.', error);
+              debugReviewError = error.message || String(error);
+              debugResult.summary = `Static review incomplete: ${debugReviewError}`;
+              recordAgentBuildStep('Static review incomplete; continuing with preview validation');
             }
-            debugResult.summary = fileReview.summary;
-            debugResult.files = fileReview.files;
-            fileReview.files.forEach((file) => {
-              proposedFiles.set(file.path, file.content);
-            });
           }
           const fixes = debugResult.files.filter(({ path, content }) => preDebugFiles.get(path) !== content);
-          recordAgentBuildStep(fixes.length ? `Debug pass repaired ${fixes.length} file${fixes.length === 1 ? '' : 's'}` : 'Debug pass found no required fixes');
+          if (!skipStaticReview && !debugReviewError) {
+            recordAgentBuildStep(fixes.length
+              ? `Debug pass repaired ${fixes.length} file${fixes.length === 1 ? '' : 's'}`
+              : 'Debug pass found no required fixes');
+          }
 
           let changes = Array.from(proposedFiles.entries())
             .filter(([path, content]) => baseFiles.get(path) !== content)
             .map(([path, content]) => ({ path, original: baseFiles.has(path) ? baseFiles.get(path) : null, content }));
           renderAgentActivityFiles(
             agentChangedFiles,
-            changes.map(({ path }) => ({ path, state: 'Debugged · awaiting apply' })),
+            changes.map(({ path }) => ({
+              path,
+              state: skipStaticReview || debugReviewError ? 'Built · awaiting preview validation' : 'Debugged · awaiting apply'
+            })),
             'No file contents changed.'
           );
           stageAgentChanges(`Project Agent · ${buildResult.summary}`, changes);
           setAgentActivityStatus('working', 'Applying');
-          setAgentProgress('working', 'Saving the debugged app', 'Applying the reviewed files to your browser workspace.');
+          setAgentProgress('working', 'Saving the generated app', 'Applying the project files to your browser workspace before preview validation.');
           applyAgentChanges();
           if (pendingAgentChanges) throw new Error('The generated files could not be applied because the workspace changed.');
           if (buildResult.projectName && projectNameInput.value.trim() === startingProjectName) {
@@ -9388,12 +9424,12 @@
             : previewRun === 'timeout'
               ? 'The preview did not finish loading before the timeout; inspect Activity and try Preview again.'
               : 'No HTML entry point was available to run in the browser.';
-          const finalHasWarning = previewRun !== 'loaded' || Boolean(runtimeReviewError);
+          const finalHasWarning = previewRun !== 'loaded' || Boolean(runtimeReviewError || debugReviewError);
           const completionLabel = previewRun === 'timeout'
             ? 'Run timed out'
             : previewRun !== 'loaded'
               ? 'Preview unavailable'
-              : runtimeReviewError
+              : runtimeReviewError || debugReviewError
                 ? 'Review incomplete'
                 : 'Complete';
           setAgentActivityStatus(
@@ -9811,57 +9847,48 @@
         }
 
         try {
-          const searchUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(message)}&format=json&no_html=1&no_redirect=1&skip_disambig=1`;
-          const response = await fetch(searchUrl);
-          if (!response.ok) throw new Error('Search unavailable');
+          if (message.length > 300) throw new Error('Search queries must be 300 characters or fewer.');
+          const proxyUrl = getGroqProxyUrl();
+          if (!proxyUrl) throw new Error('The Cloudflare Worker URL is not configured.');
+          const response = await fetch(`${proxyUrl}/api/search?q=${encodeURIComponent(message)}`, {
+            headers: { Accept: 'text/html' }
+          });
+          if (!response.ok) {
+            let errorMessage = `The web search service returned HTTP ${response.status}.`;
+            try {
+              const data = await response.json();
+              errorMessage = data.error?.message || errorMessage;
+            } catch {
+              // Keep the HTTP status when the proxy did not return JSON.
+            }
+            throw new Error(errorMessage);
+          }
 
-          const data = await response.json();
+          const html = await response.text();
+          const documentParser = new DOMParser().parseFromString(html, 'text/html');
           const cleanSearchText = (text) => String(text || '')
             .replace(/https?:\/\/\S+/gi, '')
             .replace(/\s{2,}/g, ' ')
             .trim();
-          const answer = cleanSearchText(data.Answer || data.AbstractText);
-          if (answer) {
-            return answer;
-          }
-
-          const findRelatedText = (topics = []) => {
-            for (const topic of topics) {
-              if (topic.Text) return cleanSearchText(topic.Text);
-              const nestedText = findRelatedText(topic.Topics);
-              if (nestedText) return nestedText;
-            }
-            return '';
-          };
-          const relatedText = findRelatedText(data.RelatedTopics);
-          if (relatedText) {
-            return relatedText;
-          }
-
-          const htmlSearchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(message)}`;
-          const htmlResponse = await fetch(htmlSearchUrl);
-          if (htmlResponse.ok) {
-            const html = await htmlResponse.text();
-            const documentParser = new DOMParser().parseFromString(html, 'text/html');
-            const results = Array.from(documentParser.querySelectorAll('.result'))
-              .slice(0, 3)
-              .map((result) => {
-                const snippet = cleanSearchText(result.querySelector('.result__snippet')?.textContent)
-                  .replace(/\[\d+\]/g, '')
-                  .replace(/\[[a-z]\]/gi, '')
-                  .trim();
-                const title = cleanSearchText(result.querySelector('.result__a')?.textContent)
-                  .replace(/\s*[-|]\s*(Wikipedia|Mappr|Britannica|IMDb|YouTube)$/i, '')
-                  .trim();
-                return snippet || title;
-              })
-              .filter(Boolean);
-            if (results.length) return results.join('\n\n');
-          }
+          const results = Array.from(documentParser.querySelectorAll('.result'))
+            .slice(0, 3)
+            .map((result) => {
+              const snippet = cleanSearchText(result.querySelector('.result__snippet')?.textContent)
+                .replace(/\[\d+\]/g, '')
+                .replace(/\[[a-z]\]/gi, '')
+                .trim();
+              const title = cleanSearchText(result.querySelector('.result__a')?.textContent)
+                .replace(/\s*[-|]\s*(Wikipedia|Mappr|Britannica|IMDb|YouTube)$/i, '')
+                .trim();
+              return snippet || title;
+            })
+            .filter(Boolean);
+          if (results.length) return results.join('\n\n');
 
           return `I could not find an answer for "${message}". Try adding a specific place, date, person, or detail.`;
         } catch (error) {
-          return 'I could not find an answer right now. You can still ask me for the time, date, arithmetic, weather, or a more specific question.';
+          console.error('Web search failed.', error);
+          return `Web search failed: ${error.message || 'The search service could not be reached.'} Try again or switch to Smart mode for an AI answer.`;
         }
       }
 
@@ -9905,7 +9932,8 @@
           return `The current time is ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
         }
 
-        if (/\b(date|today)\b/.test(normalizedMessage)) {
+        if (/\b(?:what(?:'s| is) the date|what day is it|today(?:'s)? date|current date)\b/.test(normalizedMessage)
+            || /^(?:today|date)\??$/.test(normalizedMessage)) {
           return `Today is ${new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`;
         }
 
@@ -9925,6 +9953,9 @@
         }
 
         if (/\b(weather|temperature)\b/.test(normalizedMessage)) {
+          if (/\b(?:in|at|for)\s+[a-zA-Z][a-zA-Z .'-]{1,50}\s*\??$/i.test(message)) {
+            return getWeatherReply(message);
+          }
           return 'I can help with weather if you tell me a city, like “weather in London” or “what is the temperature in Paris?”';
         }
 
@@ -9969,7 +10000,9 @@
           return searchWeb(message);
         }
 
-        return searchWeb(message);
+        if (shouldSearchChatWeb(message)) return searchWeb(message);
+
+        return 'Normal mode handles quick local helpers and does not use AI. Switch to Smart mode for open-ended questions.';
       }
 
       async function createLocalReply(message, requestOptions = {}) {

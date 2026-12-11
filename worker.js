@@ -4,6 +4,7 @@ const MAX_IMAGE_DATA_URL_LENGTH = 160000;
 const MAX_AI_STUDIO_REQUESTS_PER_DAY = 10;
 const MAX_AI_STUDIO_COMPLETION_TOKENS = 8192;
 const MAX_AI_STUDIO_REQUEST_BYTES = 300000;
+const MAX_SEARCH_QUERY_LENGTH = 300;
 const AI_STUDIO_PROJECT_RESPONSE_FORMAT = { type: 'json_object' };
 const CLERK_JWKS_CACHE_MS = 60 * 60 * 1000;
 const clerkJwksCache = new Map();
@@ -353,6 +354,31 @@ async function handleGroq(request, env, corsHeaders) {
   return proxyJsonResponse(groqResponse, corsHeaders);
 }
 
+async function handleWebSearch(request, corsHeaders) {
+  if (request.method !== 'GET') return errorResponse('Method not allowed.', 405, corsHeaders);
+
+  const query = new URL(request.url).searchParams.get('q')?.trim() || '';
+  if (!query || query.length > MAX_SEARCH_QUERY_LENGTH) {
+    return errorResponse(`A search query of 1 to ${MAX_SEARCH_QUERY_LENGTH} characters is required.`, 400, corsHeaders);
+  }
+
+  const searchUrl = new URL('https://html.duckduckgo.com/html/');
+  searchUrl.searchParams.set('q', query);
+  const response = await fetch(searchUrl, {
+    headers: { Accept: 'text/html' }
+  });
+  if (!response.ok) return errorResponse('The web search service did not respond.', 502, corsHeaders);
+
+  return new Response(response.body, {
+    status: 200,
+    headers: {
+      ...corsHeaders,
+      'Cache-Control': 'public, max-age=60',
+      'Content-Type': response.headers.get('Content-Type') || 'text/html; charset=utf-8'
+    }
+  });
+}
+
 async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) {
   if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
   if (!env.CHAT_HISTORY) return errorResponse('Cloudflare D1 binding CHAT_HISTORY is not configured.', 503, corsHeaders);
@@ -435,11 +461,14 @@ async function handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins) 
   const temperature = typeof body.temperature === 'number' && Number.isFinite(body.temperature)
     ? Math.max(0, Math.min(2, body.temperature))
     : 0.2;
+  const maxCompletionTokens = Number.isInteger(body.max_tokens)
+    ? Math.max(1, Math.min(body.max_tokens, MAX_AI_STUDIO_COMPLETION_TOKENS))
+    : MAX_AI_STUDIO_COMPLETION_TOKENS;
   const groqRequestBody = {
     model: 'openai/gpt-oss-20b',
     messages: body.messages,
     temperature,
-    max_completion_tokens: MAX_AI_STUDIO_COMPLETION_TOKENS
+    max_completion_tokens: maxCompletionTokens
   };
   if (body.response_format?.type === 'json_object') {
     groqRequestBody.response_format = AI_STUDIO_PROJECT_RESPONSE_FORMAT;
@@ -522,6 +551,9 @@ export default {
       if (url.pathname === '/api/images/generate') {
         if (request.method !== 'POST') return errorResponse('Method not allowed.', 405, corsHeaders);
         return await handleImageGeneration(request, env, corsHeaders);
+      }
+      if (url.pathname === '/api/search') {
+        return await handleWebSearch(request, corsHeaders);
       }
       if (url.pathname === '/api/ai-studio') {
         return await handleBuiltInAiStudio(request, env, corsHeaders, allowedOrigins);
