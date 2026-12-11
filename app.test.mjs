@@ -413,17 +413,28 @@ test('single-file HTML projects use preview validation instead of a redundant mo
   assert.equal(shouldSkipStaticAgentReview([{ path: 'app.js' }], new Map([['app.js', '...']])), false);
 });
 
-test('project preview is made visible before its document is loaded', async () => {
+test('project preview replaces its iframe before loading the new document', async () => {
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
   const start = html.indexOf('      function updateProjectPreview()');
   const end = html.indexOf('\n      function setCodeProjectView', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const events = [];
-  const projectPreviewFrame = {
-    set title(value) { events.push(`title:${value}`); },
+  const nextPreviewFrame = {
     set hidden(value) { events.push(`frame-hidden:${value}`); },
     set srcdoc(value) { events.push(`srcdoc:${value}`); }
+  };
+  const projectPreviewFrame = {
+    set title(value) { events.push(`title:${value}`); },
+    cloneNode(deep) {
+      assert.equal(deep, false);
+      events.push('clone');
+      return nextPreviewFrame;
+    },
+    replaceWith(frame) {
+      assert.equal(frame, nextPreviewFrame);
+      events.push('replace');
+    }
   };
   const projectPreviewEmptyState = { set hidden(value) { events.push(`empty-hidden:${value}`); } };
   const updateProjectPreview = new Function(
@@ -446,7 +457,50 @@ test('project preview is made visible before its document is loaded', async () =
   );
 
   updateProjectPreview();
-  assert.ok(events.indexOf('frame-hidden:false') < events.findIndex((event) => event.startsWith('srcdoc:')));
+  const sourceIndex = events.findIndex((event) => event.startsWith('srcdoc:'));
+  assert.ok(events.indexOf('frame-hidden:false') < sourceIndex);
+  assert.ok(sourceIndex < events.indexOf('replace'));
+});
+
+test('preview load waits on the stable pane and ignores the replaced iframe', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function waitForProjectPreviewLoad(');
+  const end = html.indexOf('\n      function sanitizeAgentPreviewReport', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  let loadHandler;
+  let clearedTimeout;
+  let frame = { name: 'old' };
+  const pane = {
+    addEventListener(type, callback, capture) {
+      assert.equal(type, 'load');
+      assert.equal(capture, true);
+      loadHandler = callback;
+    },
+    removeEventListener(type, callback, capture) {
+      assert.equal(type, 'load');
+      assert.equal(callback, loadHandler);
+      assert.equal(capture, true);
+    }
+  };
+  const waitForProjectPreviewLoad = new Function(
+    'window',
+    'projectPreviewPane',
+    'projectPreviewFrame',
+    `${html.slice(start, end)}\nreturn { waitForProjectPreviewLoad, setFrame(nextFrame) { projectPreviewFrame = nextFrame; } };`
+  )({
+    setTimeout() { return 1; },
+    clearTimeout(id) { clearedTimeout = id; }
+  }, pane, frame);
+
+  const pendingLoad = waitForProjectPreviewLoad.waitForProjectPreviewLoad();
+  frame = { name: 'new' };
+  waitForProjectPreviewLoad.setFrame(frame);
+  loadHandler({ target: { name: 'old' } });
+  loadHandler({ target: frame });
+
+  assert.equal(await pendingLoad, 'loaded');
+  assert.equal(clearedTimeout, 1);
 });
 
 test('preview inspection detects when a loaded document has no rendered layout', async () => {

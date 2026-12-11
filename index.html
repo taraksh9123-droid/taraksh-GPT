@@ -6225,7 +6225,7 @@
       const projectCodeTab = document.getElementById('projectCodeTab');
       const projectActivityTab = document.getElementById('projectActivityTab');
       const projectPreviewPane = document.getElementById('projectPreviewPane');
-      const projectPreviewFrame = document.getElementById('projectPreviewFrame');
+      let projectPreviewFrame = document.getElementById('projectPreviewFrame');
       const projectPreviewEmptyState = document.getElementById('projectPreviewEmptyState');
       const codeInspectorView = document.getElementById('codeInspectorView');
       const codeActivityView = document.getElementById('codeActivityView');
@@ -6761,9 +6761,12 @@
           return;
         }
         projectPreviewFrame.title = `Preview of ${entryPath}`;
-        projectPreviewFrame.hidden = false;
+        const nextPreviewFrame = projectPreviewFrame.cloneNode(false);
+        nextPreviewFrame.hidden = false;
+        nextPreviewFrame.srcdoc = buildProjectPreviewDocument(entryPath, projectFiles.get(entryPath));
+        projectPreviewFrame.replaceWith(nextPreviewFrame);
+        projectPreviewFrame = nextPreviewFrame;
         projectPreviewEmptyState.hidden = true;
-        projectPreviewFrame.srcdoc = buildProjectPreviewDocument(entryPath, projectFiles.get(entryPath));
         codeFileStatus.textContent = `Previewing ${entryPath}`;
         agentExecutionStatus.textContent = `Loading ${entryPath} in the isolated browser preview. No terminal commands have run.`;
       }
@@ -8485,11 +8488,13 @@
           let timeoutId;
           const finish = (result) => {
             window.clearTimeout(timeoutId);
-            projectPreviewFrame.removeEventListener('load', onLoad);
+            projectPreviewPane.removeEventListener('load', onLoad, true);
             resolve(result);
           };
-          const onLoad = () => finish('loaded');
-          projectPreviewFrame.addEventListener('load', onLoad);
+          const onLoad = (event) => {
+            if (event.target === projectPreviewFrame) finish('loaded');
+          };
+          projectPreviewPane.addEventListener('load', onLoad, true);
           timeoutId = window.setTimeout(() => finish('timeout'), timeoutMs);
         });
       }
@@ -10465,11 +10470,12 @@
       projectPreviewTab.addEventListener('click', () => setCodeProjectView('preview'));
       projectCodeTab.addEventListener('click', () => setCodeProjectView('code'));
       projectActivityTab.addEventListener('click', () => setCodeProjectView('activity'));
-      projectPreviewFrame.addEventListener('load', () => {
+      projectPreviewPane.addEventListener('load', (event) => {
+        if (event.target !== projectPreviewFrame) return;
         if (projectPreviewFrame.hidden) return;
         const entryPath = getProjectPreviewEntry();
         if (entryPath) recordAgentPreviewExecution(entryPath);
-      });
+      }, true);
       agentPrompt.addEventListener('keydown', (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !buildProjectButton.disabled) {
           event.preventDefault();

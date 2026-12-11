@@ -34,6 +34,27 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 
 There is no frontend build step or package manifest. The app uses pinned browser libraries for Monaco source viewing and ZIP export; a plain text viewer remains available if Monaco cannot load.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  user[User] --> browser["Browser app<br/>index.html"]
+  browser -->|Built-in AI Studio and Smart chat| worker["Cloudflare Worker"]
+  browser -->|AI Studio BYOK| providers["OpenRouter / Gemini / Groq"]
+  browser -->|Clerk sign-in| clerk[Clerk]
+  browser -->|Guest chats and settings| storage[("Browser localStorage")]
+  browser -->|Generated HTML, CSS, and JavaScript| preview["Sandboxed preview iframe<br/>srcdoc; scripts and forms only"]
+  preview -->|Layout and runtime report| browser
+  worker -->|Chat, AI Studio, image understanding| groq[Groq]
+  worker -->|Web search| search[DuckDuckGo]
+  worker -->|Image generation| workersai["Cloudflare Workers AI"]
+  browser -->|Weather| weather[Open-Meteo]
+  browser -->|Account history request| worker
+  worker -->|Verify Clerk session and store account history or quotas| d1[("Cloudflare D1")]
+```
+
+Built-in AI requests pass through the Worker; BYOK requests go directly from the browser to the selected provider. Generated projects run in an isolated iframe without `allow-same-origin`.
+
 ## Run locally
 
 Open `index.html` in a browser to explore the interface, Normal mode, and guest history. Features that call hosted services require a deployed Worker and a valid site origin. Browser origin rules mean opening the file directly is not a substitute for testing the hosted app.
