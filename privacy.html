@@ -58,7 +58,7 @@
     <main>
       <p><a href="./">Back to Taraksh GPT</a></p>
       <h1>Privacy Policy</h1>
-      <p class="updated">Effective date: December 10, 2026</p>
+      <p class="updated">Effective date: December 14, 2026</p>
       <p>
         This policy explains how Taraksh GPT, a browser-based chat, coding, and search assistant
         created by Taraksh Choudhary, accesses and handles information when you use the app.
@@ -76,6 +76,17 @@
         choose to save, along with the name and email address supplied by your Clerk profile.
         Chat records include their titles, messages, timestamps, and any generated image attached
         to a chat. Clerk handles authentication credentials and sessions.
+      </p>
+      <p>
+        Optional account Memory is off by default and is available only while signed in. When you
+        turn it on, the app may save short lasting facts from your messages, such as a communication
+        preference, rather than saving a separate copy of the whole chat. Memory facts are stored
+        with your account in Cloudflare D1. The app blocks common patterns for passwords, keys,
+        contact details, health information, and other sensitive details, but no text filter can
+        identify every sensitive statement; do not ask Memory to save private or sensitive facts.
+        You can view, edit, or delete individual facts, turn Memory off, or delete all facts in
+        Settings. Turning Memory off stops automatic collection and use in AI prompts, but does not
+        delete facts already saved; you can still view, edit, or delete them.
       </p>
 
       <h2>Chats, prompts, and connected services</h2>
@@ -100,6 +111,12 @@
           <strong>Check code</strong>, Code Agent, and <strong>Build / edit project</strong>
           requests are sent directly to that provider using its key configured in this browser's
           local storage. These code requests do not include your unrelated chat history.
+        </li>
+        <li>
+          If account Memory is enabled, only saved facts that appear relevant to your latest
+          Smart chat message are added to that request. Those selected facts are sent through the
+          Worker to Groq with the prompt. Memory facts are not added to Normal mode or AI Studio
+          requests. Memory is never used for guests.
         </li>
         <li>
           Local code files are opened and edited in your browser. Opening or editing files does

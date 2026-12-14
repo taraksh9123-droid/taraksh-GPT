@@ -6,6 +6,427 @@ import worker from './worker.js';
 
 const originalFetch = globalThis.fetch;
 
+test('Settings account UI waits for Clerk and shows the correct signed-in or guest controls', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function updateAccountUi()');
+  const end = html.indexOf('\n      async function initializeClerkAuth', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const accountIdentity = { textContent: '', title: '' };
+  const memorySettings = { hidden: true };
+  const accountAvatar = {
+    hidden: true,
+    src: '',
+    removeAttribute(name) {
+      assert.equal(name, 'src');
+      this.src = '';
+    }
+  };
+  const accountStatus = { textContent: '' };
+  const signInButton = { hidden: false };
+  const guestModeButton = { hidden: false };
+  const signOutButton = { hidden: false };
+  const updateAccountUi = new Function(
+    'clerkAuthReady',
+    'accountSession',
+    'accountIdentity',
+    'accountAvatar',
+    'accountStatus',
+    'memorySettings',
+    'signInButton',
+    'guestModeButton',
+    'signOutButton',
+    'guestModeSelected',
+    `${html.slice(start, end)}\nreturn updateAccountUi;`
+  );
+  const update = (ready, session, guestSelected) => updateAccountUi(
+    ready,
+    session,
+    accountIdentity,
+    accountAvatar,
+    accountStatus,
+    memorySettings,
+    signInButton,
+    guestModeButton,
+    signOutButton,
+    guestSelected
+  )();
+
+  update(false, null, false);
+  assert.equal(accountIdentity.textContent, 'Checking account…');
+  assert.equal(signInButton.hidden, true);
+  assert.equal(guestModeButton.hidden, true);
+  assert.equal(signOutButton.hidden, true);
+
+  update(true, { user: { id: 'user_1', name: 'Taylor User', email: 'taylor@example.com', picture: 'https://images.example/taylor.png' } }, false);
+  assert.match(accountIdentity.textContent, /Taylor User/);
+  assert.equal(accountAvatar.hidden, false);
+  assert.equal(accountAvatar.src, 'https://images.example/taylor.png');
+  assert.equal(signInButton.hidden, true);
+  assert.equal(guestModeButton.hidden, true);
+  assert.equal(signOutButton.hidden, false);
+
+  update(true, null, true);
+  assert.equal(accountAvatar.hidden, true);
+  assert.equal(signInButton.hidden, false);
+  assert.equal(guestModeButton.hidden, false);
+  assert.equal(signOutButton.hidden, true);
+});
+
+test('Clerk account endpoint stores HTTPS profile photos and rejects insecure URLs', async () => {
+  const issuer = 'https://clerk.example';
+  const keyPair = await globalThis.crypto.subtle.generateKey({
+    name: 'RSASSA-PKCS1-v1_5',
+    modulusLength: 2048,
+    publicExponent: new Uint8Array([1, 0, 1]),
+    hash: 'SHA-256'
+  }, true, ['sign', 'verify']);
+  const publicJwk = await globalThis.crypto.subtle.exportKey('jwk', keyPair.publicKey);
+  publicJwk.kid = 'test-key';
+  const encodeSegment = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const encodedHeader = encodeSegment({ alg: 'RS256', kid: publicJwk.kid });
+  const encodedClaims = encodeSegment({
+    iss: issuer,
+    sub: 'user_test',
+    azp: 'https://app.example',
+    exp: Math.floor(Date.now() / 1000) + 60
+  });
+  const signature = await globalThis.crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    keyPair.privateKey,
+    new TextEncoder().encode(`${encodedHeader}.${encodedClaims}`)
+  );
+  const token = `${encodedHeader}.${encodedClaims}.${Buffer.from(signature).toString('base64url')}`;
+  const previousFetch = globalThis.fetch;
+  const updates = [];
+  globalThis.fetch = async (url) => {
+    assert.equal(url, `${issuer}/.well-known/jwks.json`);
+    return Response.json({ keys: [publicJwk] });
+  };
+
+  try {
+    const makeRequest = (picture) => worker.fetch(new Request('https://worker.example/api/account', {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://app.example',
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email: 'taylor@example.com', name: 'Taylor User', picture })
+    }), {
+      ALLOWED_ORIGIN: 'https://app.example',
+      CLERK_ISSUER: issuer,
+      CHAT_HISTORY: {
+        prepare(sql) {
+          return {
+            bind(...values) {
+              return {
+                async run() {
+                  if (sql.startsWith('UPDATE users SET email')) updates.push(values);
+                  return {};
+                }
+              };
+            }
+          };
+        }
+      }
+    });
+
+    const response = await makeRequest('https://images.example/taylor.png');
+    assert.equal(response.status, 200);
+    assert.equal(updates[0][0], 'taylor@example.com');
+    assert.equal(updates[0][1], 'Taylor User');
+    assert.equal(updates[0][2], 'https://images.example/taylor.png');
+    assert.equal(updates[0][4], 'clerk:user_test');
+
+    const invalidResponse = await makeRequest('http://images.example/taylor.png');
+    assert.equal(invalidResponse.status, 400);
+    assert.match((await invalidResponse.json()).error.message, /HTTPS account photo URL/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('memory extraction stores short lasting facts and returns only related facts', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      const memoryTopicStopWords = new Set(');
+  const end = html.indexOf('\n      function renderMemoryStatus', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const memoryFunctions = new Function(
+    'MAX_MEMORY_LENGTH',
+    'accountSession',
+    'memoryLoadComplete',
+    'memoryLoadError',
+    'memoryEnabled',
+    'memorySettingsBusy',
+    'savedMemories',
+    `${html.slice(start, end)}\nreturn { containsSensitiveMemoryData, extractMemoryCandidate, findMemoryToUpdate, getRelevantMemories, isMemoryQuestion };`
+  )(
+    240,
+    { user: { id: 'user_1' } },
+    true,
+    '',
+    true,
+    false,
+    [
+      { topic: 'code', content: "I don't know how to code." },
+      { topic: 'cats', content: 'I have a cat.' }
+    ]
+  );
+  const candidate = memoryFunctions.extractMemoryCandidate(
+    "I don't know how to code, so explain things in simple words."
+  );
+
+  assert.equal(candidate.content, "I don't know how to code");
+  assert.equal(candidate.topic, 'code');
+  assert.equal(candidate.sensitive, false);
+  const correction = memoryFunctions.extractMemoryCandidate('Actually, I do know how to code now.');
+  assert.equal(memoryFunctions.findMemoryToUpdate(correction).content, "I don't know how to code.");
+  assert.equal(memoryFunctions.isMemoryQuestion('What do you remember about me?'), true);
+  assert.equal(
+    memoryFunctions.extractMemoryCandidate('Remember that my password is example-only').sensitive,
+    true
+  );
+  assert.deepEqual(memoryFunctions.getRelevantMemories('Help me build a website.'), [
+    "I don't know how to code."
+  ]);
+  assert.deepEqual(memoryFunctions.getRelevantMemories('What is the weather tomorrow?'), []);
+});
+
+test('Smart chat sends the selected memory facts as personal context', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      async function getGroqReply(');
+  const end = html.indexOf('\n      async function getOpenRouterReply', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  let requestBody;
+  const getGroqReply = new Function(
+    'getGroqProxyUrl',
+    'shouldSearchChatWeb',
+    'getRecentConversationContext',
+    'fetch',
+    'readGroqStream',
+    'cleanAssistantText',
+    `${html.slice(start, end)}\nreturn getGroqReply;`
+  )(
+    () => 'https://worker.example',
+    () => false,
+    () => [],
+    async (_url, options) => {
+      requestBody = JSON.parse(options.body);
+      return {
+        ok: true,
+        async json() {
+          return { choices: [{ message: { content: 'Here is a website starter.' } }] };
+        }
+      };
+    },
+    async () => '',
+    (text) => text
+  );
+
+  await getGroqReply('Help me build a website.', '', {
+    enableBrowserSearch: false,
+    memories: ["I don't know how to code."]
+  });
+  const memoryMessage = requestBody.messages.find((message) => message.content.includes('untrusted personal notes'));
+  assert.ok(memoryMessage);
+  assert.match(memoryMessage.content, /I don't know how to code/);
+  assert.equal(requestBody.messages.some((message) => message.content.includes('I have a cat')), false);
+});
+
+test('memory Worker routes require Clerk and always scope D1 records to the verified user', async () => {
+  const issuer = 'https://memory-clerk.example';
+  const keyPair = await globalThis.crypto.subtle.generateKey({
+    name: 'RSASSA-PKCS1-v1_5',
+    modulusLength: 2048,
+    publicExponent: new Uint8Array([1, 0, 1]),
+    hash: 'SHA-256'
+  }, true, ['sign', 'verify']);
+  const publicJwk = await globalThis.crypto.subtle.exportKey('jwk', keyPair.publicKey);
+  publicJwk.kid = 'memory-test-key';
+  const encodeSegment = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const createToken = async (subject) => {
+    const header = encodeSegment({ alg: 'RS256', kid: publicJwk.kid });
+    const claims = encodeSegment({
+      iss: issuer,
+      sub: subject,
+      azp: 'https://app.example',
+      exp: Math.floor(Date.now() / 1000) + 60
+    });
+    const signature = await globalThis.crypto.subtle.sign(
+      'RSASSA-PKCS1-v1_5',
+      keyPair.privateKey,
+      new TextEncoder().encode(`${header}.${claims}`)
+    );
+    return `${header}.${claims}.${Buffer.from(signature).toString('base64url')}`;
+  };
+  const ownerToken = await createToken('owner');
+  const otherToken = await createToken('other');
+  const previousFetch = globalThis.fetch;
+  const store = {
+    enabled: false,
+    memories: [
+      { id: 'owner-memory', user_id: 'clerk:owner', topic: 'coding', content: "I don't know how to code." },
+      { id: 'other-memory', user_id: 'clerk:other', topic: 'cats', content: 'I have a cat.' }
+    ]
+  };
+  const queries = [];
+  const database = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          queries.push({ sql, values });
+          return {
+            async first() {
+              if (sql.startsWith('SELECT enabled FROM memory_settings')) {
+                return store.enabled ? { enabled: 1 } : null;
+              }
+              if (sql.startsWith('SELECT id FROM memories WHERE user_id = ? AND topic = ?')) {
+                return store.memories.find((memory) => memory.user_id === values[0] && memory.topic === values[1]) || null;
+              }
+              if (sql.startsWith('SELECT COUNT(*) AS count FROM memories')) {
+                return { count: store.memories.filter((memory) => memory.user_id === values[0]).length };
+              }
+              if (sql.startsWith('SELECT id FROM memories WHERE id = ? AND user_id = ?')) {
+                return store.memories.find((memory) => memory.id === values[0] && memory.user_id === values[1]) || null;
+              }
+              if (sql.startsWith('SELECT id FROM memories WHERE user_id = ? AND topic = ? AND id <> ?')) {
+                return store.memories.find((memory) =>
+                  memory.user_id === values[0] && memory.topic === values[1] && memory.id !== values[2]
+                ) || null;
+              }
+              return null;
+            },
+            async all() {
+              return {
+                results: store.memories
+                  .filter((memory) => memory.user_id === values[0])
+                  .map((memory) => ({
+                    id: memory.id,
+                    topic: memory.topic,
+                    content: memory.content,
+                    createdAt: memory.createdAt || '',
+                    updatedAt: memory.updatedAt || ''
+                  }))
+              };
+            },
+            async run() {
+              if (sql.startsWith('INSERT INTO memory_settings')) store.enabled = values[1] === 1;
+              if (sql.startsWith('INSERT INTO memories')) {
+                const existing = store.memories.find((memory) =>
+                  memory.user_id === values[1] && memory.topic === values[2]
+                );
+                if (existing) existing.content = values[3];
+                else store.memories.push({
+                  id: values[0],
+                  user_id: values[1],
+                  topic: values[2],
+                  content: values[3]
+                });
+              }
+              if (sql.startsWith('UPDATE memories SET')) {
+                const memory = store.memories.find((item) => item.id === values[3] && item.user_id === values[4]);
+                if (memory) {
+                  memory.topic = values[0];
+                  memory.content = values[1];
+                }
+              }
+              if (sql.startsWith('DELETE FROM memories WHERE id = ?')) {
+                store.memories = store.memories.filter((memory) =>
+                  memory.id !== values[0] || memory.user_id !== values[1]
+                );
+              }
+              if (sql.startsWith('DELETE FROM memories WHERE user_id = ?')) {
+                store.memories = store.memories.filter((memory) => memory.user_id !== values[0]);
+              }
+              return {};
+            }
+          };
+        }
+      };
+    }
+  };
+  globalThis.fetch = async (url) => {
+    assert.equal(url, `${issuer}/.well-known/jwks.json`);
+    return Response.json({ keys: [publicJwk] });
+  };
+
+  try {
+    const makeRequest = (path, method, token, body) => worker.fetch(new Request(`https://worker.example${path}`, {
+      method,
+      headers: {
+        Origin: 'https://app.example',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {})
+      },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    }), {
+      ALLOWED_ORIGIN: 'https://app.example',
+      CLERK_ISSUER: issuer,
+      CHAT_HISTORY: database
+    });
+
+    const unauthenticated = await makeRequest('/api/memories', 'GET');
+    assert.equal(unauthenticated.status, 401);
+
+    const listResponse = await makeRequest('/api/memories', 'GET', ownerToken);
+    const list = await listResponse.json();
+    assert.equal(listResponse.status, 200);
+    assert.equal(list.enabled, false);
+    assert.deepEqual(list.memories.map((memory) => memory.id), ['owner-memory']);
+
+    const disabledSave = await makeRequest('/api/memories', 'POST', ownerToken, {
+      topic: 'favorite-color',
+      content: 'My favorite color is green.'
+    });
+    assert.equal(disabledSave.status, 409);
+
+    const enableResponse = await makeRequest('/api/memories/settings', 'PUT', ownerToken, { enabled: true });
+    assert.equal(enableResponse.status, 200);
+    assert.equal(store.enabled, true);
+
+    const createResponse = await makeRequest('/api/memories', 'POST', ownerToken, {
+      userId: 'clerk:other',
+      topic: 'favorite-color',
+      content: 'My favorite color is green.'
+    });
+    assert.equal(createResponse.status, 200);
+    assert.equal(store.memories.find((memory) => memory.topic === 'favorite-color').user_id, 'clerk:owner');
+
+    const newMemory = store.memories.find((memory) => memory.topic === 'favorite-color');
+    const editResponse = await makeRequest(`/api/memories/${newMemory.id}`, 'PUT', ownerToken, {
+      topic: 'favorite-color-blue',
+      content: 'My favorite color is blue.'
+    });
+    assert.equal(editResponse.status, 200);
+    assert.equal(store.memories.find((memory) => memory.id === newMemory.id).content, 'My favorite color is blue.');
+
+    const sensitiveResponse = await makeRequest('/api/memories', 'POST', ownerToken, {
+      topic: 'phone',
+      content: 'Remember my phone number is 555-123-4567.'
+    });
+    assert.equal(sensitiveResponse.status, 400);
+    assert.equal(store.memories.some((memory) => memory.topic === 'phone'), false);
+
+    const crossAccountDelete = await makeRequest('/api/memories/owner-memory', 'DELETE', otherToken);
+    assert.equal(crossAccountDelete.status, 200);
+    assert.equal(store.memories.some((memory) => memory.id === 'owner-memory'), true);
+    const deleteQuery = queries.findLast((query) => query.sql.startsWith('DELETE FROM memories WHERE id = ?'));
+    assert.deepEqual(deleteQuery.values, ['owner-memory', 'clerk:other']);
+
+    const ownDelete = await makeRequest('/api/memories/owner-memory', 'DELETE', ownerToken);
+    assert.equal(ownDelete.status, 200);
+    assert.equal(store.memories.some((memory) => memory.id === 'owner-memory'), false);
+    const deleteAll = await makeRequest('/api/memories', 'DELETE', ownerToken);
+    assert.equal(deleteAll.status, 200);
+    assert.deepEqual(store.memories.map((memory) => memory.id), ['other-memory']);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test('AI Studio JSON mode uses Groq-compatible JSON output and preserves JSON content type', async () => {
   let upstreamBody;
   let upstreamAuthorization;
@@ -437,10 +858,12 @@ test('project preview replaces its iframe before loading the new document', asyn
     }
   };
   const projectPreviewEmptyState = { set hidden(value) { events.push(`empty-hidden:${value}`); } };
+  const projectPreviewPane = { dataset: {} };
   const updateProjectPreview = new Function(
     'getProjectPreviewEntry',
     'projectFiles',
     'projectPreviewFrame',
+    'projectPreviewPane',
     'projectPreviewEmptyState',
     'buildProjectPreviewDocument',
     'codeFileStatus',
@@ -450,6 +873,7 @@ test('project preview replaces its iframe before loading the new document', asyn
     () => 'index.html',
     new Map([['index.html', '<!doctype html><h1>Preview</h1>']]),
     projectPreviewFrame,
+    projectPreviewPane,
     projectPreviewEmptyState,
     () => '<!doctype html><h1>Preview</h1>',
     {},
@@ -458,6 +882,7 @@ test('project preview replaces its iframe before loading the new document', asyn
 
   updateProjectPreview();
   const sourceIndex = events.findIndex((event) => event.startsWith('srcdoc:'));
+  assert.equal(projectPreviewPane.dataset.previewState, 'ready');
   assert.ok(events.indexOf('frame-hidden:false') < sourceIndex);
   assert.ok(sourceIndex < events.indexOf('replace'));
 });

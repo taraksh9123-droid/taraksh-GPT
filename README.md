@@ -27,7 +27,7 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 | `config.js` | Public Worker URL and Clerk publishable key for this deployment |
 | `config.example.js` | Safe template for public frontend configuration |
 | `wrangler.toml` | Worker name, D1 binding, Workers AI binding, and compatibility date |
-| `schema.sql` | D1 user, chat, and AI Studio quota tables and indexes |
+| `schema.sql` | D1 user, chat, memory, and AI Studio quota tables and indexes |
 | `privacy.html`, `terms.html` | Privacy policy and terms |
 | `favicon.svg`, `favicon.png` | Site icons |
 | `screenshots/` | Desktop and mobile screenshots |
@@ -93,6 +93,7 @@ The Worker provides these hosted routes:
 | `POST /api/ai-studio` | Built-in AI Studio, with a 10-request daily IP limit for guests or account limit when signed in |
 | `POST /api/images/generate` | Image generation with Cloudflare Workers AI |
 | `/api/account` | Clerk-authenticated profile sync |
+| `/api/memories`, `/api/memories/:id`, `/api/memories/settings` | Clerk-authenticated account memory and opt-in setting |
 | `/api/chats` and `/api/chats/:id` | Clerk-authenticated D1 chat history |
 
 Deploy `worker.js` using the included `wrangler.toml` or the Cloudflare dashboard. The Wrangler config schedules guest quota cleanup daily at 00:17 UTC; for dashboard-only deployments, add a Cron Trigger with `17 0 * * *`. Configure the bindings and values below before testing:
@@ -131,13 +132,13 @@ If `GROQ_API_KEY` is already set, do not run `wrangler secret put` again. Set `A
 
 ## Clerk sign-in and chat history
 
-Clerk sign-in is optional for general use and for built-in AI Studio. Guest history remains in browser storage; signed-in history is saved in D1 and scoped to the verified Clerk user. Guest chats are migrated to the account after sign-in. Guest AI Studio usage is limited to 10 requests per IP address per UTC day; signed-in requests use a separate 10-per-account daily limit. The Worker verifies Clerk session tokens against the issuer's public signing keys and does not require `CLERK_SECRET_KEY`.
+Clerk sign-in is optional for general use and for built-in AI Studio. Guest history remains in browser storage; signed-in history is saved in D1 and scoped to the verified Clerk user. Guest chats are migrated to the account after sign-in. Account Memory is off by default and only available to signed-in users. When enabled, the app saves short facts, blocks common sensitive-data patterns, and sends only relevant saved facts with Smart chat prompts to Groq. Memory can be managed or deleted in Settings; turning it off stops automatic collection and use in AI prompts but retains saved facts until deleted. Guest AI Studio usage is limited to 10 requests per IP address per UTC day; signed-in requests use a separate 10-per-account daily limit. The Worker verifies Clerk session tokens against the issuer's public signing keys and does not require `CLERK_SECRET_KEY`.
 
 To enable account history:
 
 1. Configure the Clerk application and copy its **Publishable key** into `config.js`.
 2. Set `CLERK_ISSUER` to the instance's HTTPS issuer origin on the Worker.
-3. Create or select the D1 database, run [`schema.sql`](schema.sql), and bind it as `CHAT_HISTORY`. For an existing deployment, re-run the updated schema to create the signed-in and guest daily usage tables.
+3. Create or select the D1 database, run [`schema.sql`](schema.sql), and bind it as `CHAT_HISTORY`. For an existing deployment, re-run the updated schema to create the account Memory tables and the signed-in and guest daily usage tables.
 4. Configure `ALLOWED_ORIGIN` for the deployed site and deploy the Worker.
 5. Test sign-in, chat sync, sign-out, and guest history on the HTTPS site.
 
@@ -153,6 +154,7 @@ The Worker limits each account to 1,000 chats. Each chat can contain at most 500
 | Built-in AI Studio | Browser → isolated AI Studio route (HMAC-IP or Clerk-account quota) → Groq |
 | AI Studio BYOK | Browser → selected provider (OpenRouter, Gemini, or Groq) |
 | Account history | Browser → Worker, verified Clerk session → D1 |
+| Account Memory | Browser → Worker, verified Clerk session → D1; relevant enabled facts → Worker → Groq Smart chat |
 | Guest history | Browser `localStorage` |
 | Web search | Browser → Cloudflare Worker → DuckDuckGo |
 | Weather | Browser → Open-Meteo |

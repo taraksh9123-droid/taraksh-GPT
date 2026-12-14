@@ -22,6 +22,25 @@ CREATE TABLE IF NOT EXISTS chats (
 CREATE INDEX IF NOT EXISTS chats_user_updated_idx
   ON chats(user_id, updated_at DESC);
 
+CREATE TABLE IF NOT EXISTS memory_settings (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS memories (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  topic TEXT NOT NULL,
+  content TEXT NOT NULL CHECK (length(content) BETWEEN 1 AND 240),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(user_id, topic)
+);
+
+CREATE INDEX IF NOT EXISTS memories_user_updated_idx
+  ON memories(user_id, updated_at DESC);
+
 CREATE TABLE IF NOT EXISTS ai_studio_daily_usage (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   usage_date TEXT NOT NULL,
