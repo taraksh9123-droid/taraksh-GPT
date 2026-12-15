@@ -26,8 +26,8 @@
     <meta name="twitter:title" content="Taraksh GPT | AI Chatbot &amp; AI Studio" />
     <meta name="twitter:description" content="Chat, search the web, understand images, use voice, code, calculate, check weather, and save conversations with Taraksh GPT." />
     <title>Taraksh GPT | AI Chatbot &amp; AI Studio</title>
-    <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
     <style>
       :root {
         --bg: #080b18;
@@ -1444,6 +1444,9 @@
       }
 
       .font-setting {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
         background: linear-gradient(135deg, rgba(110, 168, 254, 0.12), rgba(255, 255, 255, 0.03));
       }
 
@@ -1484,7 +1487,8 @@
       }
 
       #fontSelect {
-        min-width: 150px;
+        width: 100%;
+        min-width: 0;
         border: 1px solid var(--primary);
         border-radius: 10px;
         background: linear-gradient(135deg, rgba(124, 156, 255, 0.12), rgba(61, 217, 199, 0.08));
@@ -5214,8 +5218,9 @@
       .sidebar-brand .app-logo {
         border: 1px solid var(--border);
         border-radius: 10px;
-        background: var(--panel);
-        color: var(--muted);
+        border-color: rgba(232, 121, 67, 0.38);
+        background: linear-gradient(145deg, #2b1d18, #151413);
+        color: #f6bd78;
         transform: none;
       }
 
@@ -5760,15 +5765,15 @@
         <aside id="appSidebar" class="app-sidebar" aria-label="Main navigation">
           <div class="sidebar-brand">
             <svg class="app-logo" viewBox="0 0 40 40" fill="none" aria-label="Taraksh GPT logo" role="img">
-              <path d="M8.2 19.8c0-6.1 4.8-11 10.8-11h2c6 0 10.8 4.9 10.8 11v5.1c0 3.2-2.6 5.8-5.8 5.8H14c-3.2 0-5.8-2.6-5.8-5.8v-5.1Z" fill="#9c978d"></path>
-              <path d="M13 20c0-3.9 3.1-7 7-7s7 3.1 7 7v2.7c0 2.4-1.9 4.3-4.3 4.3h-5.4c-2.4 0-4.3-1.9-4.3-4.3V20Z" fill="#141413"></path>
-              <path d="M20 8.5V6" stroke="#9c978d" stroke-width="1.8" stroke-linecap="round"></path>
-              <circle cx="20" cy="5.2" r="1.7" fill="#9c978d"></circle>
-              <circle cx="17.3" cy="20.2" r="1.35" fill="#9c978d"></circle>
-              <circle cx="22.7" cy="20.2" r="1.35" fill="#9c978d"></circle>
-              <path d="M17.3 24h5.4" stroke="#9c978d" stroke-width="1.5" stroke-linecap="round"></path>
-              <path d="m31.8 8 .8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z" fill="#9c978d"></path>
-              <circle cx="7" cy="12" r="1" fill="#9c978d" opacity=".8"></circle>
+              <defs>
+                <linearGradient id="app-logo-brand" x1="8" y1="31" x2="32" y2="8" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#e87943"></stop>
+                  <stop offset="1" stop-color="#f6bd78"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M11 9.5h18a3.5 3.5 0 0 1 3.5 3.5v10a3.5 3.5 0 0 1-3.5 3.5h-9l-7 5v-5h-2a3.5 3.5 0 0 1-3.5-3.5V13a3.5 3.5 0 0 1 3.5-3.5Z" fill="url(#app-logo-brand)" stroke="#ffd5ad" stroke-opacity=".5" stroke-width=".7" stroke-linejoin="round"></path>
+              <path d="M14 14h12v3h-4.5v9h-3v-9H14z" fill="#251812"></path>
+              <path d="m29 4.5.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z" fill="#fff0dd"></path>
             </svg>
             <span class="brand-wordmark">Taraksh GPT</span>
             <button id="sidebarToggleButton" class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-controls="appSidebar" aria-expanded="true" title="Collapse sidebar">
